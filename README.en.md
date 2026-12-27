@@ -92,7 +92,7 @@ Already added anime, posters, notes, ratings, tags, templates, and filters work 
 
 Search tries Shikimori first. If it is unavailable, the application automatically uses the backup mirror Shiki RIP; if that is unavailable too, it searches the local cache. The source of the results is shown in the search window. Adding a new title that is not in the local cache requires access to Shikimori or the mirror.
 
-Shiki RIP is an unofficial Shikimori mirror. It is used only as a fallback and can be disabled with the `SHIKIMORI_FALLBACK_GRAPHQL_URL` environment variable.
+Shiki RIP is a third-party unofficial service and mirror of Shikimori. It is not owned or controlled by the author of this project; its availability, content, and terms may change. The fallback is enabled by default. It can be disabled by setting the `SHIKIMORI_FALLBACK_GRAPHQL_URL` environment variable to an empty value, so that the application contacts only Shikimori.
 
 ## Settings
 
@@ -117,10 +117,13 @@ Environment variables are read at startup:
 - Notes, personal ratings, tags, templates, and filters are not sent anywhere and stay in the local SQLite database.
 - No registration, analytics, ads, or cloud sync.
 
+## Legal notice
+
+- Anime Shelf is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by Shikimori, Shiki RIP, or the rights holders of anime titles.
+- The MIT License applies only to the project's source code. It grants no rights to titles, descriptions, posters, logos, databases, or any other third-party materials.
+- Material from Shikimori and the mirror is loaded at runtime through their external interfaces and stored in the user's local database for personal use. The repository does not contain an anime database or a collection of downloaded posters; the image above is a fictional illustrative mockup.
+- Users are responsible for complying with the terms of Shikimori, Shiki RIP, the rights of copyright holders, and applicable law when using the application and the material they load.
+
 ## License
 
-Released under the MIT License. © 2026 Александр. See [LICENSE](LICENSE).
-
----
-
-Unofficial Shikimori client. Titles, descriptions, and posters belong to their respective rights holders and are used for a personal list.
+The project's source code is released under the MIT License. © 2026 Александр. See [LICENSE](LICENSE).
