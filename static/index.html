@@ -1,0 +1,4972 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c10">
+  <meta name="description" content="Локальный список просмотренного аниме: обложки, описания и заметки хранятся на вашем компьютере.">
+  <title>Аниме-полка</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230b0c10'/%3E%3Cpath d='M20 14h24v37l-12-7.5L20 51V14Z' fill='%23ff7d6b'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0c10;
+      --surface: #14161e;
+      --surface-2: #1b1f2a;
+      --surface-3: #242937;
+      --text: #f4f0e8;
+      --muted: #a4a5b0;
+      --faint: #8b8e9c;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --accent: #ff7d6b;
+      --accent-hover: #ff9383;
+      --accent-soft: rgba(255, 125, 107, 0.14);
+      --accent-ink: #2a120e;
+      --danger: #ff6b6b;
+      --danger-soft: rgba(255, 107, 107, 0.12);
+      --success: #7ad8ad;
+      --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-width: 320px;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(56rem 38rem at 88% -12%, rgba(255, 125, 107, 0.13), transparent 62%),
+        radial-gradient(44rem 32rem at -12% 58%, rgba(112, 99, 255, 0.08), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    img,
+    svg {
+      display: block;
+    }
+
+    ::selection {
+      background: rgba(255, 125, 107, 0.35);
+      color: #fff;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .page {
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+      padding-bottom: 44px;
+    }
+
+    /* ---------- Верхняя панель ---------- */
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 125, 107, 0.22);
+    }
+
+    .brand-mark .icon {
+      width: 19px;
+      height: 19px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 650;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 650;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .btn .icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .btn-primary {
+      color: var(--accent-ink);
+      background: var(--accent);
+      box-shadow: 0 10px 28px rgba(255, 125, 107, 0.18);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      box-shadow: 0 12px 34px rgba(255, 125, 107, 0.25);
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.025);
+      border-color: var(--line-strong);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-danger {
+      color: #2a0b0b;
+      background: var(--danger);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #ff8585;
+    }
+
+    .btn-danger-quiet {
+      color: #ff9f96;
+      background: transparent;
+      border-color: rgba(255, 107, 107, 0.2);
+    }
+
+    .btn-danger-quiet:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: rgba(255, 107, 107, 0.35);
+    }
+
+    .btn-small {
+      min-height: 36px;
+      padding: 0 15px;
+      font-size: 12.5px;
+    }
+
+    .btn-compact {
+      min-height: 38px;
+      padding: 0 15px;
+      font-size: 12.5px;
+    }
+
+    .btn .btn-spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .btn.is-busy .btn-icon {
+      display: none;
+    }
+
+    .btn.is-busy .btn-spinner {
+      display: inline-block;
+    }
+
+    .btn.is-added {
+      color: var(--muted);
+      background: transparent;
+      border-color: var(--line);
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .btn.is-added:hover {
+      transform: none;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ---------- Hero и поиск ---------- */
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(32px, 6vw, 84px);
+      align-items: end;
+      padding: clamp(60px, 9vw, 116px) 0 clamp(42px, 6vw, 64px);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      flex: none;
+      background: currentColor;
+      opacity: 0.7;
+    }
+
+    .hero h1 {
+      max-width: 12ch;
+      margin: 18px 0 20px;
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6.2vw, 5.3rem);
+      font-weight: 500;
+      line-height: 0.97;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-lead {
+      max-width: 45ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14.5px, 1.25vw, 16.5px);
+      line-height: 1.65;
+    }
+
+    .search-panel {
+      width: 100%;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(14px);
+    }
+
+    .search-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 2px 4px 14px;
+    }
+
+    .search-panel-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .search-panel-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--faint);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .search-panel-source::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-field .field-icon {
+      position: absolute;
+      top: 50%;
+      left: 16px;
+      width: 18px;
+      height: 18px;
+      color: var(--faint);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search-field input {
+      width: 100%;
+      height: 54px;
+      padding: 0 16px 0 46px;
+      border: 1px solid var(--line-strong);
+      border-radius: 15px;
+      outline: none;
+      background: rgba(6, 7, 11, 0.55);
+      color: var(--text);
+      font-size: 14.5px;
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+    }
+
+    .search-field input::placeholder {
+      color: var(--faint);
+      opacity: 1;
+    }
+
+    .search-field input:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .search-field input:focus {
+      border-color: var(--accent);
+      background: rgba(6, 7, 11, 0.72);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .search-field input[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px var(--danger-soft);
+    }
+
+    .search-form .btn {
+      height: 54px;
+      padding: 0 22px;
+      border-radius: 15px;
+      font-size: 14px;
+    }
+
+    .search-hint {
+      margin: 10px 4px 0;
+      color: #ffb4aa;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* ---------- Список ---------- */
+
+    .collection {
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      margin-bottom: 22px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: 0.005em;
+    }
+
+    .count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 25px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .local-pill .icon {
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: clamp(18px, 2vw, 28px);
+      align-items: stretch;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card:focus-within {
+      border-color: rgba(255, 125, 107, 0.35);
+    }
+
+    .poster-button {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .poster-button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 58%, rgba(4, 5, 8, 0.5));
+      opacity: 0.85;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .card:hover .poster-button::after {
+      opacity: 1;
+    }
+
+    .poster-button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+    }
+
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.55s cubic-bezier(0.2, 0.65, 0.3, 1);
+    }
+
+    .poster-button .poster-img {
+      position: absolute;
+      inset: 0;
+    }
+
+    .card:hover .poster-img {
+      transform: scale(1.035);
+    }
+
+    .poster-fallback {
+      --poster-hue: 350;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.78);
+      background:
+        radial-gradient(circle at 25% 18%, hsla(var(--poster-hue), 70%, 60%, 0.38), transparent 55%),
+        linear-gradient(155deg, hsl(var(--poster-hue), 35%, 23%), #0f1118 78%);
+    }
+
+    .poster-fallback-letter {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 6vw, 70px);
+      line-height: 1;
+      text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .poster-fallback-caption {
+      color: rgba(255, 255, 255, 0.43);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 16px 16px 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .card-title-button {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      width: 100%;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .card-title-button:hover {
+      color: var(--accent);
+    }
+
+    .card-description {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .card-description.is-empty {
+      color: var(--faint);
+      font-style: italic;
+    }
+
+    .card-note {
+      display: -webkit-box;
+      overflow: hidden;
+      margin-top: 13px;
+      padding-left: 10px;
+      border-left: 2px solid var(--accent);
+      color: #d5cfc5;
+      font-size: 12.5px;
+      line-height: 1.45;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+    }
+
+    .card-note-label {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--accent);
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding: 11px 10px 11px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .card-date {
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex: none;
+      margin-left: auto;
+    }
+
+    .icon-button {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .icon-button:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--line);
+    }
+
+    .icon-button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .icon-button .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon-button--danger:hover:not(:disabled) {
+      color: #ff9f96;
+      background: var(--danger-soft);
+      border-color: rgba(255, 107, 107, 0.2);
+    }
+
+    .card-footer .icon-button {
+      width: 32px;
+      height: 32px;
+    }
+
+    .card-footer .icon-button .icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* ---------- Пустые состояния и загрузка ---------- */
+
+    .state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 28px 12px 34px;
+      text-align: center;
+    }
+
+    .state h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(25px, 3vw, 31px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    .state p {
+      max-width: 46ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .state-icon {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      margin-bottom: 4px;
+      border: 1px solid rgba(255, 125, 107, 0.2);
+      border-radius: 17px;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .state-icon .icon {
+      width: 25px;
+      height: 25px;
+    }
+
+    .state-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .empty-state,
+    .load-error {
+      grid-column: 1 / -1;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0.008));
+    }
+
+    .empty-state .state,
+    .load-error .state {
+      padding: 46px 20px 50px;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .state > .spinner {
+      margin-bottom: 10px;
+    }
+
+    .skeleton-card {
+      pointer-events: none;
+    }
+
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 1.5s infinite;
+    }
+
+    .skeleton-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+    }
+
+    .skeleton-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 17px 16px 18px;
+    }
+
+    .skeleton-line {
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    .skeleton-line.w-80 { width: 80%; }
+    .skeleton-line.w-70 { width: 70%; }
+    .skeleton-line.w-55 { width: 55%; }
+    .skeleton-line.w-35 { width: 35%; }
+
+    .skeleton-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 55px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .skeleton-chip {
+      width: 68px;
+      height: 10px;
+      border-radius: 999px;
+    }
+
+    /* ---------- Подвал ---------- */
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px 24px;
+      margin-top: 58px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.6;
+    }
+
+    .footer p {
+      max-width: 75ch;
+      margin: 0;
+    }
+
+    .footer code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+    }
+
+    /* ---------- Модальные окна ---------- */
+
+    .modal {
+      width: min(720px, calc(100vw - 32px));
+      max-height: min(88vh, 920px);
+      max-height: min(88dvh, 920px);
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      background:
+        radial-gradient(50rem 18rem at 100% 0%, rgba(255, 125, 107, 0.055), transparent 60%),
+        var(--surface);
+      color: var(--text);
+      box-shadow: 0 36px 130px rgba(0, 0, 0, 0.68);
+    }
+
+    .modal[open] {
+      display: flex;
+      flex-direction: column;
+      animation: modalIn 0.22s ease both;
+    }
+
+    .modal::backdrop {
+      background: rgba(4, 5, 8, 0.72);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-detail {
+      width: min(980px, calc(100vw - 32px));
+    }
+
+    .modal-head {
+      display: flex;
+      flex: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px 17px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-heading {
+      min-width: 0;
+    }
+
+    .modal-head .eyebrow {
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3vw, 32px);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-sub {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-head .icon-button {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .modal-body {
+      min-height: 0;
+      padding: 18px 24px 24px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    }
+
+    .modal-body::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ---------- Результаты поиска ---------- */
+
+    .modal-search .modal-body {
+      padding-top: 18px;
+    }
+
+    .notice {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 196, 110, 0.2);
+      border-radius: 13px;
+      color: #efd09a;
+      background: rgba(255, 196, 110, 0.07);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .notice .icon {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      color: #ffce80;
+    }
+
+    .notice p {
+      margin: 0;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .result-card {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.022);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .result-card:hover {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.032);
+    }
+
+    .result-thumb {
+      --poster-hue: 350;
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 76px;
+      overflow: hidden;
+      border-radius: 9px;
+      color: rgba(255, 255, 255, 0.8);
+      background:
+        radial-gradient(circle at 28% 18%, hsla(var(--poster-hue), 70%, 60%, 0.35), transparent 58%),
+        linear-gradient(155deg, hsl(var(--poster-hue), 35%, 25%), #10121a 80%);
+      font-family: var(--font-display);
+      font-size: 27px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .result-content {
+      min-width: 0;
+    }
+
+    .result-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+
+    .result-heading h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 650;
+      line-height: 1.35;
+      letter-spacing: -0.005em;
+      overflow-wrap: anywhere;
+    }
+
+    .result-year {
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.3;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-alt {
+      margin: 3px 0 0;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      margin: 6px 0 0;
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .result-description {
+      display: -webkit-box;
+      overflow: hidden;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .result-add {
+      align-self: center;
+    }
+
+    .result-add.is-busy::before {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 7px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      vertical-align: -2px;
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* ---------- Карточка аниме ---------- */
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(210px, 295px) minmax(0, 1fr);
+      gap: clamp(22px, 3vw, 32px);
+      align-items: start;
+    }
+
+    .detail-poster {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      border-radius: 18px;
+      background: var(--surface-2);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.35);
+    }
+
+    .detail-poster .poster-img {
+      position: absolute;
+      inset: 0;
+    }
+
+    .detail-main {
+      min-width: 0;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.3vw, 42px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+
+    .detail-original {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 18px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #cbc6bd;
+      background: rgba(255, 255, 255, 0.028);
+      font-size: 11.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .meta-chip--genre {
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .detail-section {
+      margin-top: 27px;
+    }
+
+    .detail-section h4 {
+      margin: 0 0 9px;
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .detail-description {
+      margin: 0;
+      color: #d8d4cb;
+      font-size: 14.5px;
+      line-height: 1.72;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-description.is-empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .note-section {
+      margin-top: 28px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.17);
+    }
+
+    .note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .note-head label {
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .note-counter {
+      color: var(--faint);
+      font-size: 11px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-section textarea {
+      display: block;
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      resize: vertical;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      outline: none;
+      background: rgba(6, 7, 11, 0.52);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .note-section textarea::placeholder {
+      color: var(--faint);
+      opacity: 1;
+    }
+
+    .note-section textarea:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .note-section textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .note-section textarea[readonly] {
+      opacity: 0.7;
+    }
+
+    .note-hint {
+      margin: 8px 0 13px;
+      color: var(--faint);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .note-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    /* ---------- Подтверждение ---------- */
+
+    .modal-confirm {
+      width: min(440px, calc(100vw - 32px));
+    }
+
+    .confirm-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      padding: 27px;
+    }
+
+    .confirm-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      margin-bottom: 3px;
+      border: 1px solid rgba(255, 107, 107, 0.2);
+      border-radius: 14px;
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .confirm-icon .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .confirm-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+    }
+
+    .confirm-text {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 9px;
+    }
+
+    /* ---------- Уведомления ---------- */
+
+    .toast {
+      position: fixed;
+      inset: auto;
+      bottom: 24px;
+      left: 50%;
+      z-index: 1000;
+      max-width: min(92vw, 700px);
+      margin: 0;
+      padding: 12px 18px;
+      overflow: visible;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: #20232e;
+      color: var(--text);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      font-size: 13px;
+      line-height: 1.45;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 14px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast:popover-open {
+      display: block;
+      opacity: 1;
+      transform: translate(-50%, 0);
+      animation: toastIn 0.22s ease both;
+    }
+
+    .toast[data-tone="success"] {
+      border-color: rgba(122, 216, 173, 0.28);
+      background: #17251f;
+      color: #d8f4e5;
+    }
+
+    .toast[data-tone="error"] {
+      border-color: rgba(255, 107, 107, 0.32);
+      background: #291719;
+      color: #ffd9d5;
+    }
+
+    .toast[data-tone="info"] {
+      border-color: var(--line-strong);
+      background: #20232e;
+      color: var(--text);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 14px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+
+    /* ---------- Результаты поиска: личная дата ---------- */
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      align-self: center;
+      min-width: 0;
+    }
+
+    .result-actions .result-add {
+      align-self: auto;
+    }
+
+    .result-old {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .result-old input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      flex: none;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .result-old:hover {
+      color: var(--text);
+    }
+
+    .result-old input:disabled {
+      cursor: not-allowed;
+    }
+
+    /* ---------- Личные данные и теги ---------- */
+
+    .personal-section {
+      padding: 17px;
+      border: 1px solid rgba(255, 125, 107, 0.18);
+      border-radius: 16px;
+      background: rgba(255, 125, 107, 0.045);
+    }
+
+    .personal-section h4 {
+      margin-bottom: 12px;
+    }
+
+    .personal-rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+    }
+
+    .personal-label {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .rating-select {
+      min-width: 132px;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(6, 7, 11, 0.52);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .rating-select:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .rating-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .rating-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .personal-tags-block {
+      margin-top: 15px;
+    }
+
+    .my-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      padding: 5px 9px;
+      border: 1px solid rgba(255, 125, 107, 0.28);
+      border-radius: 999px;
+      background: rgba(255, 125, 107, 0.1);
+      color: #ffc9bf;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+
+    .tag-chip__name {
+      overflow-wrap: anywhere;
+    }
+
+    .tag-chip__remove {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 125, 107, 0.18);
+      color: inherit;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .tag-chip__remove:hover {
+      background: rgba(255, 125, 107, 0.35);
+      color: #fff;
+    }
+
+    .tag-chip__remove:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .tag-chip--more {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+    }
+
+    .personal-empty {
+      margin: 0;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .tag-add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tag-add-form input {
+      flex: 1 1 180px;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(6, 7, 11, 0.52);
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tag-add-form input::placeholder {
+      color: var(--faint);
+      opacity: 1;
+    }
+
+    .tag-add-form input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .tag-add-form input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .tag-add-form .btn {
+      min-height: 38px;
+    }
+
+    .personal-templates {
+      margin-top: 16px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+
+    .personal-templates-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+
+    .personal-template-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .personal-template-actions .btn {
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 11.5px;
+    }
+
+    .template-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .template-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      max-width: 100%;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 125, 107, 0.25);
+      border-radius: 999px;
+      background: rgba(255, 125, 107, 0.07);
+      color: #ffc1b7;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .template-chip::before {
+      content: "+";
+      flex: none;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .template-chip:hover:not(:disabled) {
+      border-color: rgba(255, 125, 107, 0.45);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+
+    .template-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .personal-hint {
+      margin: 13px 0 0;
+      color: var(--faint);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .card-personal {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .personal-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .card-personal .tag-chip {
+      padding: 4px 8px;
+      font-size: 10.5px;
+    }
+
+    /* ---------- Шаблоны тегов ---------- */
+
+    .modal-templates {
+      width: min(640px, calc(100vw - 32px));
+    }
+
+    .template-manager {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .template-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.022);
+    }
+
+    .template-row-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .template-row-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .template-row-actions {
+      display: flex;
+      gap: 3px;
+    }
+
+    .template-row-actions .icon-button {
+      width: 32px;
+      height: 32px;
+    }
+
+    .template-row-actions .icon-button .icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .template-manager-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    .template-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 4px 0 2px;
+    }
+
+    .template-empty p {
+      max-width: 48ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .template-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .template-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .template-field input[type="text"] {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      outline: none;
+      background: rgba(6, 7, 11, 0.52);
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .template-field input[type="text"]::placeholder {
+      color: var(--faint);
+      opacity: 1;
+    }
+
+    .template-field input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .template-tags-fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .template-tags-fieldset legend {
+      margin-bottom: 8px;
+      padding: 0;
+    }
+
+    .template-tag-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      max-height: 240px;
+      padding: 11px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(6, 7, 11, 0.28);
+    }
+
+    .template-tag-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: #d9d5cc;
+      font-size: 12.5px;
+      line-height: 1.35;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+
+    .template-tag-option input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      flex: none;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .template-form-error {
+      margin: 0;
+      color: #ffb4aa;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .template-form-actions {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .template-form-actions .btn {
+      min-height: 36px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* ---------- Поиск и фильтры по списку ---------- */
+
+    .filters-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+    }
+
+    .filters-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filters-search {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .filters-search-icon {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      width: 17px;
+      height: 17px;
+      color: var(--faint);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .filters-search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px 0 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      outline: none;
+      background: rgba(6, 7, 11, 0.52);
+      color: var(--text);
+      font-size: 13.5px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .filters-search input::placeholder {
+      color: var(--faint);
+      opacity: 1;
+    }
+
+    .filters-search input:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .filters-search input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .filters-reset {
+      flex: none;
+      min-height: 42px;
+    }
+
+    .filters-reset .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px 14px;
+    }
+
+    .filter-label {
+      padding-top: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 31px;
+      padding: 0 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: rgba(255, 125, 107, 0.35);
+      background: rgba(255, 125, 107, 0.06);
+      color: var(--text);
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      border-color: transparent;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    .filter-empty {
+      margin: 0;
+      color: var(--faint);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .filter-group--tags {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .filter-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .filter-group--tags .filter-label {
+      padding-top: 0;
+    }
+
+    .filter-mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(6, 7, 11, 0.35);
+    }
+
+    .filter-mode-button {
+      min-height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: var(--faint);
+      font: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-mode-button:hover:not(:disabled) {
+      color: var(--text);
+    }
+
+    .filter-mode-button[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: #ffd1c8;
+    }
+
+    .filter-mode-button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ---------- Адаптивность ---------- */
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        align-items: start;
+        padding-top: 48px;
+      }
+
+      .hero h1 {
+        max-width: 14ch;
+        font-size: clamp(2.9rem, 9vw, 4.8rem);
+      }
+
+      .search-panel {
+        max-width: 640px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .detail-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+      }
+
+      .detail-poster {
+        position: relative;
+        max-width: 210px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        width: calc(100% - 32px);
+      }
+
+      .topbar {
+        padding-top: 20px;
+      }
+
+      .hero {
+        padding: 38px 0 38px;
+      }
+
+      .hero h1 {
+        margin-top: 15px;
+        font-size: clamp(2.65rem, 11.5vw, 4rem);
+      }
+
+      .search-panel {
+        padding: 14px;
+        border-radius: 19px;
+      }
+
+      .search-form {
+        flex-direction: column;
+      }
+
+      .search-form .btn {
+        width: 100%;
+        height: 50px;
+      }
+
+      .search-field input {
+        height: 50px;
+      }
+
+      .grid {
+        gap: 14px;
+      }
+
+      .card-body {
+        padding: 12px 12px 8px;
+      }
+
+      .card-title {
+        font-size: 14.5px;
+      }
+
+      .card-description {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.5;
+        -webkit-line-clamp: 3;
+      }
+
+      .card-note {
+        margin-top: 10px;
+        padding-left: 8px;
+        font-size: 11.5px;
+      }
+
+      .card-footer {
+        padding: 9px 8px 9px 12px;
+      }
+
+      .card-date {
+        font-size: 10.5px;
+      }
+
+      .card-footer .icon-button {
+        width: 29px;
+        height: 29px;
+      }
+
+      .card-footer .icon-button .icon {
+        width: 15px;
+        height: 15px;
+      }
+
+      .card:hover {
+        transform: none;
+      }
+
+      .modal {
+        width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+        border-radius: 20px;
+      }
+
+      .modal-head {
+        padding: 18px 18px 14px;
+      }
+
+      .modal-body {
+        padding: 16px 18px 20px;
+      }
+
+      .modal-search .modal-body {
+        padding-top: 16px;
+      }
+
+      .result-card {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 12px;
+        padding: 13px;
+      }
+
+      .result-thumb {
+        width: 44px;
+        height: 60px;
+        font-size: 22px;
+      }
+
+      .result-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+        align-items: stretch;
+      }
+
+      .result-old {
+        justify-content: flex-start;
+      }
+
+      .result-add {
+        width: 100%;
+      }
+
+      .detail-title {
+        text-align: left;
+      }
+
+      .note-actions {
+        align-items: stretch;
+      }
+
+      .note-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .confirm-body {
+        padding: 22px;
+      }
+
+      .footer {
+        margin-top: 44px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+      }
+
+      .brand-title {
+        font-size: 16px;
+      }
+
+      .topbar .btn-compact {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 11.5px;
+      }
+
+      .hero-lead {
+        font-size: 14px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.45rem, 12.5vw, 3.4rem);
+      }
+
+      .search-panel-head {
+        margin-bottom: 11px;
+      }
+
+      .search-panel-source {
+        font-size: 10.5px;
+      }
+
+      .state h3 {
+        font-size: 25px;
+      }
+
+      .empty-state .state,
+      .load-error .state {
+        padding: 34px 14px 38px;
+      }
+
+      .local-pill {
+        white-space: normal;
+      }
+
+      .card-title {
+        -webkit-line-clamp: 3;
+      }
+
+      .poster-fallback-caption {
+        font-size: 8.5px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .grid {
+        gap: 11px;
+      }
+
+      .card-body {
+        padding: 10px 10px 7px;
+      }
+
+      .card-title {
+        font-size: 13.5px;
+      }
+
+      .card-description {
+        font-size: 11.5px;
+      }
+
+      .card-note {
+        font-size: 11px;
+      }
+
+      .card-date {
+        font-size: 10px;
+      }
+
+      .card-footer {
+        flex-wrap: wrap;
+        row-gap: 2px;
+        padding: 8px 6px 8px 10px;
+      }
+
+      .card-footer .icon-button {
+        width: 27px;
+        height: 27px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .filters-panel {
+        margin-bottom: 16px;
+        padding: 14px;
+      }
+
+      .filters-reset {
+        width: 100%;
+      }
+
+      .filter-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .filter-label {
+        padding-top: 0;
+      }
+
+      .filter-group-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .filter-mode {
+        width: 100%;
+      }
+
+      .filter-mode-button {
+        flex: 1 1 0;
+      }
+
+      .personal-section {
+        padding: 14px;
+      }
+
+      .tag-add-form .btn {
+        width: 100%;
+      }
+
+      .personal-template-actions {
+        width: 100%;
+      }
+
+      .personal-template-actions .btn {
+        flex: 1 1 auto;
+      }
+
+      .template-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .template-row-actions {
+        justify-content: flex-end;
+      }
+
+      .template-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .template-tag-options {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="icon" data-icon="bookmark"></span>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Аниме-полка</span>
+          <span class="brand-sub">личный список просмотренного</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-ghost btn-compact" href="/api/export" download title="Скачать список с заметками в JSON">
+          <span class="icon" data-icon="download" aria-hidden="true"></span>
+          Экспорт JSON
+        </a>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">Личная коллекция</p>
+        <h1>Всё, что уже <span>посмотрено</span>.</h1>
+        <p class="hero-lead">Найдите аниме по названию — обложка, описание и ваша заметка останутся на этом компьютере.</p>
+      </div>
+
+      <div class="search-panel">
+        <div class="search-panel-head">
+          <span class="search-panel-label">Найти и добавить</span>
+          <span class="search-panel-source">Shikimori</span>
+        </div>
+        <form class="search-form" id="search-form" role="search" novalidate>
+          <label class="sr-only" for="search-input">Название аниме</label>
+          <div class="search-field">
+            <span class="icon field-icon" data-icon="search" aria-hidden="true"></span>
+            <input
+              id="search-input"
+              type="search"
+              name="query"
+              placeholder="Название на русском или английском"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="100"
+              enterkeyhint="search"
+              aria-describedby="search-hint"
+            >
+          </div>
+          <button class="btn btn-primary" id="search-button" type="submit">
+            <span class="icon btn-icon" data-icon="plus" aria-hidden="true"></span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span data-label>Добавить</span>
+          </button>
+        </form>
+        <p class="search-hint" id="search-hint" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <main>
+      <section class="collection" aria-labelledby="collection-title">
+        <div class="section-head">
+          <div class="section-heading">
+            <h2 id="collection-title">В списке</h2>
+            <span class="count" id="count" aria-live="polite" aria-atomic="true">…</span>
+          </div>
+          <span class="local-pill">
+            <span class="icon" data-icon="lock" aria-hidden="true"></span>
+            Только на этом компьютере
+          </span>
+        </div>
+
+        <section class="filters-panel" id="filters-panel" aria-label="Поиск и фильтры по списку" hidden>
+          <div class="filters-top">
+            <label class="filters-search" for="list-search-input">
+              <span class="icon filters-search-icon" data-icon="search" aria-hidden="true"></span>
+              <span class="sr-only">Поиск по названию в списке</span>
+              <input
+                id="list-search-input"
+                type="search"
+                placeholder="Поиск по названию в списке"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="100"
+                enterkeyhint="search"
+              >
+            </label>
+            <button class="btn btn-ghost btn-small filters-reset" id="filters-reset" type="button" disabled>
+              <span class="icon" data-icon="refresh" aria-hidden="true"></span>
+              Сбросить фильтры
+            </button>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Моя оценка</span>
+            <div class="filter-chips" id="rating-filter-chips" role="group" aria-label="Фильтр по личной оценке"></div>
+          </div>
+
+          <div class="filter-group filter-group--tags">
+            <div class="filter-group-head">
+              <span class="filter-label">Теги</span>
+              <div class="filter-mode" id="tag-mode" role="group" aria-label="Режим фильтра по тегам" hidden>
+                <button class="filter-mode-button" id="tag-mode-all" type="button" aria-pressed="true">Все выбранные</button>
+                <button class="filter-mode-button" id="tag-mode-any" type="button" aria-pressed="false">Любой из выбранных</button>
+              </div>
+            </div>
+            <div class="filter-chips" id="tag-filter-chips" role="group" aria-label="Фильтр по тегам"></div>
+          </div>
+        </section>
+
+        <div class="grid" id="grid" aria-busy="true"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Список, заметки, описания и обложки хранятся в локальной папке <code>data</code>.</p>
+      <p>Shikimori используется только для поиска и загрузки данных нового аниме.</p>
+    </footer>
+  </div>
+
+  <dialog class="modal modal-search" id="search-dialog" aria-labelledby="search-dialog-title">
+    <header class="modal-head">
+      <div class="modal-heading">
+        <p class="eyebrow">Shikimori</p>
+        <h2 class="modal-title" id="search-dialog-title">Поиск аниме</h2>
+        <p class="modal-sub" id="search-dialog-sub"></p>
+      </div>
+      <button class="icon-button" id="search-close" type="button" aria-label="Закрыть поиск">
+        <span class="icon" data-icon="close" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="modal-body" id="search-dialog-body"></div>
+  </dialog>
+
+  <dialog class="modal modal-detail" id="detail-dialog" aria-labelledby="detail-dialog-title">
+    <header class="modal-head">
+      <div class="modal-heading">
+        <p class="eyebrow">Карточка</p>
+        <h2 class="modal-title" id="detail-dialog-title">Подробнее</h2>
+      </div>
+      <button class="icon-button" id="detail-close" type="button" aria-label="Закрыть карточку">
+        <span class="icon" data-icon="close" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="modal-body" id="detail-dialog-body">
+      <div class="detail-layout">
+        <div class="detail-poster" id="detail-poster"></div>
+        <div class="detail-main">
+          <h3 class="detail-title" id="detail-title"></h3>
+          <p class="detail-original" id="detail-original" hidden></p>
+          <div class="detail-meta" id="detail-meta"></div>
+
+          <section class="detail-section personal-section" aria-labelledby="personal-heading">
+            <h4 id="personal-heading">Мои данные</h4>
+
+            <div class="personal-rating-row">
+              <label class="personal-label" for="my-rating">Моя оценка</label>
+              <select class="rating-select" id="my-rating" aria-describedby="personal-hint">
+                <option value="">Без оценки</option>
+                <option value="1">1 / 10</option>
+                <option value="2">2 / 10</option>
+                <option value="3">3 / 10</option>
+                <option value="4">4 / 10</option>
+                <option value="5">5 / 10</option>
+                <option value="6">6 / 10</option>
+                <option value="7">7 / 10</option>
+                <option value="8">8 / 10</option>
+                <option value="9">9 / 10</option>
+                <option value="10">10 / 10</option>
+              </select>
+            </div>
+
+            <div class="personal-tags-block">
+              <span class="personal-label">Мои теги</span>
+              <div class="my-tags" id="my-tags"></div>
+              <form class="tag-add-form" id="tag-add-form" autocomplete="off" novalidate>
+                <label class="sr-only" for="my-tag-input">Новый личный тег</label>
+                <input
+                  id="my-tag-input"
+                  list="my-tag-suggestions"
+                  maxlength="40"
+                  placeholder="Например, любимое"
+                >
+                <datalist id="my-tag-suggestions"></datalist>
+                <button class="btn btn-ghost btn-small" id="my-tag-add" type="submit">Добавить тег</button>
+              </form>
+            </div>
+
+            <div class="personal-templates">
+              <div class="personal-templates-head">
+                <span class="personal-label">Шаблоны тегов</span>
+                <div class="personal-template-actions">
+                  <button class="btn btn-ghost btn-small" id="template-save-current" type="button">Сохранить как шаблон</button>
+                  <button class="btn btn-ghost btn-small" id="template-manage" type="button">Управлять</button>
+                </div>
+              </div>
+              <div class="template-chips" id="detail-templates"></div>
+            </div>
+
+            <p class="personal-hint" id="personal-hint">
+              Оценка и теги сохраняются сразу. Шаблон добавляет теги к уже выбранным.
+            </p>
+          </section>
+
+          <section class="detail-section" aria-labelledby="description-heading">
+            <h4 id="description-heading">Описание</h4>
+            <p class="detail-description" id="detail-description"></p>
+          </section>
+
+          <section class="note-section" aria-labelledby="note-label">
+            <div class="note-head">
+              <label id="note-label" for="note-input">Заметка</label>
+              <span class="note-counter" id="note-counter">0 / 2000</span>
+            </div>
+            <textarea
+              id="note-input"
+              rows="4"
+              maxlength="2000"
+              placeholder="Что запомнилось, с кем смотрели, что зацепило…"
+              aria-describedby="note-hint"
+            ></textarea>
+            <p class="note-hint" id="note-hint">Заметка хранится только в локальной базе.</p>
+            <div class="note-actions">
+              <button class="btn btn-primary btn-small" id="note-save" type="button" disabled>Сохранить</button>
+              <button class="btn btn-danger-quiet btn-small" id="detail-delete" type="button">Удалить из списка</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-confirm" id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="confirm-body">
+      <div class="confirm-icon" aria-hidden="true">
+        <span class="icon" data-icon="trash"></span>
+      </div>
+      <h2 class="confirm-title" id="confirm-title">Удалить аниме?</h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost btn-small" id="confirm-cancel" type="button" autofocus>Отмена</button>
+        <button class="btn btn-danger btn-small" id="confirm-delete" type="button">Удалить</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-templates" id="templates-dialog" aria-labelledby="templates-dialog-title">
+    <header class="modal-head">
+      <div class="modal-heading">
+        <p class="eyebrow">Теги</p>
+        <h2 class="modal-title" id="templates-dialog-title">Шаблоны тегов</h2>
+        <p class="modal-sub" id="templates-dialog-sub"></p>
+      </div>
+      <button class="icon-button" id="templates-close" type="button" aria-label="Закрыть шаблоны">
+        <span class="icon" data-icon="close" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div class="modal-body" id="templates-dialog-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" popover="manual"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const NOTE_MAX_LENGTH = 2000;
+      const SEARCH_MIN_LENGTH = 2;
+      const TAG_MAX_LENGTH = 40;
+      const TEMPLATE_NAME_MAX_LENGTH = 60;
+
+      const KIND_LABELS = {
+        tv: "ТВ-сериал",
+        movie: "Фильм",
+        ova: "OVA",
+        ona: "ONA",
+        special: "Спешл",
+        tv_special: "ТВ-спешл",
+        music: "Клип",
+        pv: "PV",
+        cm: "Реклама",
+      };
+
+      const STATUS_LABELS = {
+        released: "Вышло",
+        ongoing: "Выходит",
+        anons: "Анонс",
+      };
+
+      const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+
+      const FULL_DATE_FORMATTER = new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+
+      const ICON_ATTRS =
+        'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+
+      const ICONS = {
+        bookmark: `<svg ${ICON_ATTRS}><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8v-17Z"/></svg>`,
+        search: `<svg ${ICON_ATTRS}><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+        plus: `<svg ${ICON_ATTRS}><path d="M12 5v14M5 12h14"/></svg>`,
+        download: `<svg ${ICON_ATTRS}><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>`,
+        lock: `<svg ${ICON_ATTRS}><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`,
+        close: `<svg ${ICON_ATTRS}><path d="m6 6 12 12M18 6 6 18"/></svg>`,
+        pencil: `<svg ${ICON_ATTRS}><path d="m4 20 4.2-1 9.9-9.9a2 2 0 0 0-2.8-2.8l-9.9 9.9L4 20Z"/><path d="m13.5 8.1 2.8 2.8"/></svg>`,
+        trash: `<svg ${ICON_ATTRS}><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6.5 7 1 13h9l1-13"/><path d="M10 11v5m4-5v5"/></svg>`,
+        refresh: `<svg ${ICON_ATTRS}><path d="M20 11a8 8 0 1 0-2.34 6.34"/><path d="M20 4v7h-7"/></svg>`,
+        alert: `<svg ${ICON_ATTRS}><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 9.5v4.5"/><path d="M12 17.2h.01"/></svg>`,
+        info: `<svg ${ICON_ATTRS}><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/></svg>`,
+        film: `<svg ${ICON_ATTRS}><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></svg>`,
+        check: `<svg ${ICON_ATTRS}><path d="m5 12.5 4.2 4.2L19 6.8"/></svg>`,
+      };
+
+      const searchForm = document.getElementById("search-form");
+      const searchInput = document.getElementById("search-input");
+      const searchButton = document.getElementById("search-button");
+      const searchButtonLabel = searchButton.querySelector("[data-label]");
+      const searchHint = document.getElementById("search-hint");
+      const countElement = document.getElementById("count");
+      const grid = document.getElementById("grid");
+
+      const filtersPanel = document.getElementById("filters-panel");
+      const listSearchInput = document.getElementById("list-search-input");
+      const filtersResetButton = document.getElementById("filters-reset");
+      const ratingFilterChips = document.getElementById("rating-filter-chips");
+      const tagFilterChips = document.getElementById("tag-filter-chips");
+      const tagModeGroup = document.getElementById("tag-mode");
+      const tagModeAllButton = document.getElementById("tag-mode-all");
+      const tagModeAnyButton = document.getElementById("tag-mode-any");
+
+      const searchDialog = document.getElementById("search-dialog");
+      const searchDialogTitle = document.getElementById("search-dialog-title");
+      const searchDialogSub = document.getElementById("search-dialog-sub");
+      const searchDialogBody = document.getElementById("search-dialog-body");
+      const searchClose = document.getElementById("search-close");
+
+      const detailDialog = document.getElementById("detail-dialog");
+      const detailBody = document.getElementById("detail-dialog-body");
+      const detailClose = document.getElementById("detail-close");
+      const detailPoster = document.getElementById("detail-poster");
+      const detailTitle = document.getElementById("detail-title");
+      const detailOriginal = document.getElementById("detail-original");
+      const detailMeta = document.getElementById("detail-meta");
+      const detailDescription = document.getElementById("detail-description");
+
+      const myRatingSelect = document.getElementById("my-rating");
+      const myTagsList = document.getElementById("my-tags");
+      const tagAddForm = document.getElementById("tag-add-form");
+      const myTagInput = document.getElementById("my-tag-input");
+      const myTagSuggestions = document.getElementById("my-tag-suggestions");
+      const myTagAddButton = document.getElementById("my-tag-add");
+      const detailTemplates = document.getElementById("detail-templates");
+      const templateSaveCurrentButton = document.getElementById("template-save-current");
+      const templateManageButton = document.getElementById("template-manage");
+
+      const noteInput = document.getElementById("note-input");
+      const noteCounter = document.getElementById("note-counter");
+      const noteSaveButton = document.getElementById("note-save");
+      const detailDeleteButton = document.getElementById("detail-delete");
+
+      const confirmDialog = document.getElementById("confirm-dialog");
+      const confirmText = document.getElementById("confirm-text");
+      const confirmCancel = document.getElementById("confirm-cancel");
+      const confirmDelete = document.getElementById("confirm-delete");
+
+      const templatesDialog = document.getElementById("templates-dialog");
+      const templatesDialogTitle = document.getElementById("templates-dialog-title");
+      const templatesDialogSub = document.getElementById("templates-dialog-sub");
+      const templatesDialogBody = document.getElementById("templates-dialog-body");
+      const templatesClose = document.getElementById("templates-close");
+
+      const toastElement = document.getElementById("toast");
+      const supportsPopover = typeof toastElement.showPopover === "function";
+      let toastTimer = 0;
+
+      const state = {
+        animes: [],
+        loading: true,
+        searchResults: [],
+        searchQuery: "",
+        searchRequestId: 0,
+        searchBusy: false,
+        activeSearchController: null,
+        activeAnimeId: null,
+        noteInitial: "",
+        noteSaving: false,
+        pendingDelete: null,
+        deleteBusy: false,
+        filters: {
+          query: "",
+          ratings: new Set(),
+          tagIds: new Set(),
+          tagMode: "all",
+        },
+        allTags: [],
+        templates: [],
+        personalBusy: false,
+        templateBusy: false,
+        templateEditor: null,
+      };
+
+      /* ---------- Утилиты ---------- */
+
+      function make(tagName, className, text) {
+        const node = document.createElement(tagName);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function iconNode(name) {
+        const node = make("span", "icon");
+        node.setAttribute("aria-hidden", "true");
+        node.innerHTML = ICONS[name] || "";
+        return node;
+      }
+
+      function injectStaticIcons() {
+        document.querySelectorAll("[data-icon]").forEach((node) => {
+          node.innerHTML = ICONS[node.dataset.icon] || "";
+        });
+      }
+
+      function hashString(value) {
+        let hash = 2166136261;
+        for (let index = 0; index < value.length; index += 1) {
+          hash ^= value.charCodeAt(index);
+          hash = Math.imul(hash, 16777619);
+        }
+        return hash >>> 0;
+      }
+
+      function firstLetter(title) {
+        const characters = Array.from((title || "").trim());
+        return characters.length ? characters[0].toLocaleUpperCase("ru-RU") : "?";
+      }
+
+      function parseDate(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? null : date;
+      }
+
+      function formatDate(value, formatter) {
+        const date = parseDate(value);
+        if (!date) return "Дата не указана";
+        return formatter.format(date).replace(/\s*г\.$/, "");
+      }
+
+      function kindLabel(value) {
+        if (!value) return "";
+        return KIND_LABELS[value] || value;
+      }
+
+      function statusLabel(value) {
+        if (!value) return "";
+        return STATUS_LABELS[value] || value;
+      }
+
+      function secondaryTitles(item) {
+        const seen = new Set([String(item.title || "").toLocaleLowerCase("ru-RU")]);
+        const result = [];
+        for (const value of [item.title_english, item.title_original]) {
+          if (!value) continue;
+          const key = String(value).toLocaleLowerCase("ru-RU");
+          if (seen.has(key)) continue;
+          seen.add(key);
+          result.push(value);
+        }
+        return result;
+      }
+
+      function metaParts(item, includeStatus = false) {
+        const parts = [];
+        if (item.year) parts.push(String(item.year));
+        const kind = kindLabel(item.kind);
+        if (kind) parts.push(kind);
+        if (item.episodes) parts.push(`${item.episodes} эп.`);
+        if (item.score) parts.push(`★ ${Number(item.score).toFixed(1)}`);
+        if (includeStatus) {
+          const status = statusLabel(item.status);
+          if (status) parts.push(status);
+        }
+        return parts;
+      }
+
+      function errorMessage(error) {
+        if (error instanceof TypeError) {
+          return "Нет связи с локальным сервером. Проверьте, что приложение запущено.";
+        }
+        return (error && error.message) || "Что-то пошло не так.";
+      }
+
+      async function readError(response) {
+        try {
+          const data = await response.json();
+          if (typeof data?.detail === "string") return data.detail;
+          if (Array.isArray(data?.detail)) {
+            const messages = data.detail.map((item) => item?.msg).filter(Boolean);
+            if (messages.length) return messages.join("; ");
+          }
+          if (typeof data?.message === "string") return data.message;
+        } catch (error) {
+          // Ниже вернём общий текст.
+        }
+        return `Сервер ответил ошибкой ${response.status}.`;
+      }
+
+      async function requestJson(path, options = {}) {
+        let response;
+        try {
+          response = await fetch(path, { cache: "no-store", ...options });
+        } catch (error) {
+          if (error && error.name === "AbortError") throw error;
+          throw new TypeError("network");
+        }
+
+        if (!response.ok) {
+          const error = new Error(await readError(response));
+          error.status = response.status;
+          throw error;
+        }
+
+        if (response.status === 204) return null;
+
+        try {
+          return await response.json();
+        } catch (error) {
+          throw new Error("Сервер вернул некорректный ответ.");
+        }
+      }
+
+      function replaceAnime(updated) {
+        const index = state.animes.findIndex((item) => item.id === updated.id);
+        if (index === -1) {
+          state.animes.unshift(updated);
+        } else {
+          state.animes[index] = updated;
+        }
+      }
+
+      function getActiveAnime() {
+        if (state.activeAnimeId === null) return null;
+        return state.animes.find((item) => item.id === state.activeAnimeId) || null;
+      }
+
+      function compareAnimes(left, right) {
+        const leftTime = Date.parse(left.added_at) || 0;
+        const rightTime = Date.parse(right.added_at) || 0;
+        return rightTime - leftTime || right.id - left.id;
+      }
+
+      function compareTags(left, right) {
+        return left.name.localeCompare(right.name, "ru", { sensitivity: "base" });
+      }
+
+      function compareTemplates(left, right) {
+        return left.name.localeCompare(right.name, "ru", { sensitivity: "base" });
+      }
+
+      function syncTagLibrary(tags) {
+        const byId = new Map(state.allTags.map((tag) => [tag.id, tag]));
+        (tags || []).forEach((tag) => byId.set(tag.id, { id: tag.id, name: tag.name }));
+        state.allTags = Array.from(byId.values()).sort(compareTags);
+      }
+
+      function updateTagSuggestions() {
+        myTagSuggestions.replaceChildren();
+
+        const anime = getActiveAnime();
+        if (!anime) return;
+
+        const attached = new Set((anime.my_tags || []).map((tag) => tag.id));
+        state.allTags
+          .filter((tag) => !attached.has(tag.id))
+          .forEach((tag) => {
+            const option = document.createElement("option");
+            option.value = tag.name;
+            myTagSuggestions.appendChild(option);
+          });
+      }
+
+      function buildTagChip(tag, { removable = false, onRemove = null } = {}) {
+        const chip = make("span", "tag-chip");
+        chip.appendChild(make("span", "tag-chip__name", tag.name));
+
+        if (removable) {
+          const removeButton = make("button", "tag-chip__remove", "×");
+          removeButton.type = "button";
+          removeButton.title = "Убрать тег";
+          removeButton.setAttribute("aria-label", `Убрать тег «${tag.name}»`);
+          removeButton.disabled = state.personalBusy;
+          removeButton.addEventListener("click", () => {
+            if (onRemove) onRemove(tag);
+          });
+          chip.appendChild(removeButton);
+        }
+        return chip;
+      }
+
+      function buildCardPersonal(anime) {
+        const rating = anime.my_rating;
+        const tags = anime.my_tags || [];
+        if (rating == null && tags.length === 0) return null;
+
+        const wrapper = make("div", "card-personal");
+
+        if (rating != null) {
+          const badge = make("span", "personal-badge", `Моя оценка ${rating}/10`);
+          badge.title = "Личная оценка, не оценка Shikimori";
+          wrapper.appendChild(badge);
+        }
+
+        const visibleTags = tags.slice(0, 4);
+        visibleTags.forEach((tag) => wrapper.appendChild(buildTagChip(tag)));
+
+        if (tags.length > visibleTags.length) {
+          const more = make(
+            "span",
+            "tag-chip tag-chip--more",
+            `+${tags.length - visibleTags.length}`
+          );
+          more.title = tags
+            .slice(visibleTags.length)
+            .map((tag) => tag.name)
+            .join(", ");
+          wrapper.appendChild(more);
+        }
+
+        return wrapper;
+      }
+
+      /* ---------- Уведомления ---------- */
+
+      function showToast(message, tone = "info") {
+        window.clearTimeout(toastTimer);
+        toastElement.textContent = message;
+        toastElement.dataset.tone = tone;
+
+        if (supportsPopover) {
+          toastElement.classList.remove("is-visible");
+          try {
+            if (toastElement.matches(":popover-open")) {
+              toastElement.hidePopover();
+            }
+          } catch (error) {
+            // Если popover уже закрыт, showPopover ниже всё равно попробует открыть его.
+          }
+          try {
+            toastElement.showPopover();
+          } catch (error) {
+            // На случай нестандартного поведения браузера оставляем обычный fixed-тост.
+            void toastElement.offsetWidth;
+            toastElement.classList.add("is-visible");
+          }
+        } else {
+          void toastElement.offsetWidth;
+          toastElement.classList.add("is-visible");
+        }
+
+        toastTimer = window.setTimeout(() => {
+          toastElement.classList.remove("is-visible");
+          if (!supportsPopover) return;
+          try {
+            if (toastElement.matches(":popover-open")) {
+              toastElement.hidePopover();
+            }
+          } catch (error) {
+            // Тост уже скрыт — повторно скрывать нечего.
+          }
+        }, tone === "error" ? 6500 : 3600);
+      }
+
+      /* ---------- Диалоги и блокировка прокрутки ---------- */
+
+      function syncBodyLock() {
+        const hasOpenDialog = Boolean(document.querySelector("dialog[open]"));
+        document.body.classList.toggle("modal-open", hasOpenDialog);
+      }
+
+      function openDialog(dialog) {
+        if (!dialog.open) dialog.showModal();
+        syncBodyLock();
+      }
+
+      /* ---------- Обложки ---------- */
+
+      function makePosterFallback(anime) {
+        const fallback = make("span", "poster-fallback");
+        fallback.setAttribute("aria-hidden", "true");
+        const hue = hashString(`${anime.shikimori_id}:${anime.title}`) % 360;
+        fallback.style.setProperty("--poster-hue", String(hue));
+
+        const letter = make("span", "poster-fallback-letter", firstLetter(anime.title));
+        const caption = make("span", "poster-fallback-caption", "нет обложки");
+        fallback.append(letter, caption);
+        return fallback;
+      }
+
+      function fillPoster(container, anime, altText = "") {
+        container.replaceChildren();
+
+        if (!anime.poster_url) {
+          container.appendChild(makePosterFallback(anime));
+          return;
+        }
+
+        const image = new Image();
+        image.className = "poster-img";
+        image.alt = altText;
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.draggable = false;
+        image.src = anime.poster_url;
+        image.addEventListener(
+          "error",
+          () => {
+            image.remove();
+            container.appendChild(makePosterFallback(anime));
+          },
+          { once: true }
+        );
+        container.appendChild(image);
+      }
+
+      /* ---------- Список ---------- */
+
+      function normalizeFilterText(value) {
+        return String(value ?? "")
+          .toLocaleLowerCase("ru-RU")
+          .replace(/ё/g, "е")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function hasActiveFilters() {
+        const filters = state.filters;
+        return (
+          Boolean(normalizeFilterText(filters.query)) ||
+          filters.ratings.size > 0 ||
+          filters.tagIds.size > 0 ||
+          filters.tagMode !== "all"
+        );
+      }
+
+      function clearFiltersState() {
+        state.filters.query = "";
+        state.filters.ratings.clear();
+        state.filters.tagIds.clear();
+        state.filters.tagMode = "all";
+        listSearchInput.value = "";
+      }
+
+      function resetFilters() {
+        clearFiltersState();
+        renderAnimes();
+      }
+
+      function animeMatchesFilters(anime, normalizedQuery) {
+        if (normalizedQuery) {
+          const haystack = normalizeFilterText(
+            [anime.title, anime.title_ru, anime.title_original, anime.title_english]
+              .filter(Boolean)
+              .join(" ")
+          );
+          if (!haystack.includes(normalizedQuery)) return false;
+        }
+
+        if (state.filters.ratings.size > 0) {
+          const rating = anime.my_rating == null ? null : anime.my_rating;
+          if (!state.filters.ratings.has(rating)) return false;
+        }
+
+        if (state.filters.tagIds.size > 0) {
+          const entryTagIds = new Set(
+            (anime.my_tags || []).map((tag) => tag.id)
+          );
+          const matches =
+            state.filters.tagMode === "all"
+              ? Array.from(state.filters.tagIds).every((tagId) =>
+                  entryTagIds.has(tagId)
+                )
+              : Array.from(state.filters.tagIds).some((tagId) =>
+                  entryTagIds.has(tagId)
+                );
+          if (!matches) return false;
+        }
+
+        return true;
+      }
+
+      function getFilteredAnimes() {
+        const query = normalizeFilterText(state.filters.query);
+        return state.animes.filter((anime) =>
+          animeMatchesFilters(anime, query)
+        );
+      }
+
+      function buildFilterChip(label, pressed, title, onClick) {
+        const button = make("button", "filter-chip", label);
+        button.type = "button";
+        button.setAttribute("aria-pressed", pressed ? "true" : "false");
+        if (title) button.title = title;
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      function buildFilteredEmptyState() {
+        const stateNode = make("div", "state");
+        const iconWrap = make("div", "state-icon");
+        iconWrap.appendChild(iconNode("search"));
+        const title = make("h3", "", "Ничего не найдено");
+        const text = make(
+          "p",
+          "",
+          "Под выбранные поиск, оценку и теги ничего не подошло."
+        );
+        const actions = make("div", "state-actions");
+        const button = make("button", "btn btn-primary", "Сбросить фильтры");
+        button.type = "button";
+        button.prepend(iconNode("refresh"));
+        button.addEventListener("click", resetFilters);
+        actions.appendChild(button);
+        stateNode.append(iconWrap, title, text, actions);
+        const wrapper = make("div", "empty-state");
+        wrapper.appendChild(stateNode);
+        return wrapper;
+      }
+
+      function toggleTagFilter(tagId) {
+        const tagIds = state.filters.tagIds;
+        if (tagIds.has(tagId)) {
+          tagIds.delete(tagId);
+        } else {
+          tagIds.add(tagId);
+        }
+        if (tagIds.size < 2) state.filters.tagMode = "all";
+        renderAnimes();
+      }
+
+      function setTagFilterMode(mode) {
+        if (
+          state.filters.tagIds.size < 2 ||
+          state.filters.tagMode === mode
+        ) {
+          return;
+        }
+        state.filters.tagMode = mode;
+        renderAnimes();
+      }
+
+      function renderFilterControls() {
+        const hasAnimes = state.animes.length > 0;
+        filtersPanel.hidden = !hasAnimes;
+
+        if (!hasAnimes) {
+          filtersResetButton.disabled = true;
+          return;
+        }
+
+        filtersResetButton.disabled = !hasActiveFilters();
+
+        const tagsById = new Map(state.allTags.map((tag) => [tag.id, tag]));
+        const usedTagIds = new Set();
+        state.animes.forEach((anime) => {
+          (anime.my_tags || []).forEach((tag) => {
+            usedTagIds.add(tag.id);
+            if (!tagsById.has(tag.id)) {
+              tagsById.set(tag.id, { id: tag.id, name: tag.name });
+            }
+          });
+        });
+
+        const selectedTagIds = state.filters.tagIds;
+        for (const tagId of Array.from(selectedTagIds)) {
+          if (!tagsById.has(tagId)) selectedTagIds.delete(tagId);
+        }
+        if (selectedTagIds.size < 2) state.filters.tagMode = "all";
+
+        ratingFilterChips.replaceChildren();
+        for (let rating = 10; rating >= 1; rating -= 1) {
+          ratingFilterChips.appendChild(
+            buildFilterChip(
+              String(rating),
+              state.filters.ratings.has(rating),
+              `Оценка ${rating}`,
+              () => {
+                if (state.filters.ratings.has(rating)) {
+                  state.filters.ratings.delete(rating);
+                } else {
+                  state.filters.ratings.add(rating);
+                }
+                renderAnimes();
+              }
+            )
+          );
+        }
+        ratingFilterChips.appendChild(
+          buildFilterChip(
+            "Без оценки",
+            state.filters.ratings.has(null),
+            "Аниме без личной оценки",
+            () => {
+              if (state.filters.ratings.has(null)) {
+                state.filters.ratings.delete(null);
+              } else {
+                state.filters.ratings.add(null);
+              }
+              renderAnimes();
+            }
+          )
+        );
+
+        const availableTags = Array.from(tagsById.values())
+          .filter((tag) => usedTagIds.has(tag.id) || selectedTagIds.has(tag.id))
+          .sort(compareTags);
+
+        tagFilterChips.replaceChildren();
+        if (!availableTags.length) {
+          tagFilterChips.appendChild(
+            make("p", "filter-empty", "В списке пока нет тегов.")
+          );
+          tagModeGroup.hidden = true;
+          return;
+        }
+
+        availableTags.forEach((tag) => {
+          const selected = selectedTagIds.has(tag.id);
+          tagFilterChips.appendChild(
+            buildFilterChip(
+              tag.name,
+              selected,
+              selected ? "Убрать тег из фильтра" : "Добавить тег в фильтр",
+              () => toggleTagFilter(tag.id)
+            )
+          );
+        });
+
+        tagModeGroup.hidden = false;
+        const modeDisabled = selectedTagIds.size < 2;
+        tagModeAllButton.disabled = modeDisabled;
+        tagModeAnyButton.disabled = modeDisabled;
+        tagModeAllButton.setAttribute(
+          "aria-pressed",
+          state.filters.tagMode === "all" ? "true" : "false"
+        );
+        tagModeAnyButton.setAttribute(
+          "aria-pressed",
+          state.filters.tagMode === "any" ? "true" : "false"
+        );
+      }
+
+      function updateCount(shownCount = state.animes.length) {
+        const total = state.animes.length;
+        if (hasActiveFilters()) {
+          countElement.textContent = `${shownCount} из ${total}`;
+          countElement.title = `Показано ${shownCount} из ${total}`;
+        } else {
+          countElement.textContent = String(total);
+          countElement.title = `Всего аниме: ${total}`;
+        }
+      }
+
+      function renderSkeletons() {
+        grid.setAttribute("aria-busy", "true");
+        countElement.textContent = "…";
+        countElement.removeAttribute("title");
+        filtersPanel.hidden = true;
+        const fragment = document.createDocumentFragment();
+
+        for (let index = 0; index < 8; index += 1) {
+          const card = make("div", "card skeleton-card");
+          card.setAttribute("aria-hidden", "true");
+          const poster = make("div", "skeleton skeleton-poster");
+
+          const body = make("div", "skeleton-body");
+          body.append(
+            make("div", "skeleton skeleton-line w-80"),
+            make("div", "skeleton skeleton-line w-70"),
+            make("div", "skeleton skeleton-line w-55")
+          );
+
+          const footer = make("div", "skeleton-footer");
+          footer.append(
+            make("div", "skeleton skeleton-chip"),
+            make("div", "skeleton skeleton-chip")
+          );
+
+          card.append(poster, body, footer);
+          fragment.appendChild(card);
+        }
+
+        grid.replaceChildren(fragment);
+      }
+
+      function buildEmptyState() {
+        const stateNode = make("div", "state");
+        const iconWrap = make("div", "state-icon");
+        iconWrap.appendChild(iconNode("film"));
+        const title = make("h3", "", "Полка пока пуста");
+        const text = make(
+          "p",
+          "",
+          "Найдите аниме по названию — обложка, описание и заметка сохранятся локально."
+        );
+        const actions = make("div", "state-actions");
+        const button = make("button", "btn btn-primary", "Найти первое аниме");
+        button.type = "button";
+        button.prepend(iconNode("search"));
+        button.addEventListener("click", () => {
+          clearSearchHint();
+          searchInput.focus();
+        });
+        actions.appendChild(button);
+        stateNode.append(iconWrap, title, text, actions);
+        const wrapper = make("div", "empty-state");
+        wrapper.appendChild(stateNode);
+        return wrapper;
+      }
+
+      function renderLoadError(message) {
+        grid.setAttribute("aria-busy", "false");
+        countElement.textContent = "—";
+        countElement.removeAttribute("title");
+        filtersPanel.hidden = true;
+
+        const stateNode = make("div", "state");
+        const iconWrap = make("div", "state-icon");
+        iconWrap.appendChild(iconNode("alert"));
+        const title = make("h3", "", "Не удалось открыть список");
+        const text = make("p", "", message);
+        const actions = make("div", "state-actions");
+        const retry = make("button", "btn btn-primary", "Повторить");
+        retry.type = "button";
+        retry.prepend(iconNode("refresh"));
+        retry.addEventListener("click", () => loadAnimes());
+        actions.appendChild(retry);
+        stateNode.append(iconWrap, title, text, actions);
+
+        const wrapper = make("div", "load-error");
+        wrapper.appendChild(stateNode);
+        grid.replaceChildren(wrapper);
+      }
+
+      function buildAnimeCard(anime) {
+        const card = make("article", "card");
+
+        const posterButton = make("button", "poster-button");
+        posterButton.type = "button";
+        posterButton.setAttribute("aria-label", `Открыть описание: «${anime.title}»`);
+        fillPoster(posterButton, anime);
+        posterButton.addEventListener("click", () => openDetail(anime.id));
+
+        const body = make("div", "card-body");
+
+        const title = make("h3", "card-title");
+        const titleButton = make("button", "card-title-button", anime.title);
+        titleButton.type = "button";
+        titleButton.addEventListener("click", () => openDetail(anime.id));
+        title.appendChild(titleButton);
+        body.appendChild(title);
+
+        const personal = buildCardPersonal(anime);
+        if (personal) body.appendChild(personal);
+
+        const description = make(
+          "p",
+          "card-description",
+          anime.description || "Описание пока не загружено."
+        );
+        if (!anime.description) description.classList.add("is-empty");
+        body.appendChild(description);
+
+        if (anime.note) {
+          const note = make("div", "card-note");
+          note.appendChild(make("span", "card-note-label", "Заметка"));
+          note.appendChild(make("span", "card-note-text", anime.note));
+          body.appendChild(note);
+        }
+
+        const footer = make("footer", "card-footer");
+        const date = make("time", "card-date", formatDate(anime.added_at, SHORT_DATE_FORMATTER));
+        date.dateTime = anime.added_at;
+        date.title = `Добавлено: ${formatDate(anime.added_at, FULL_DATE_FORMATTER)}`;
+
+        const actions = make("div", "card-actions");
+
+        const noteButton = make("button", "icon-button");
+        noteButton.type = "button";
+        noteButton.title = "Редактировать заметку";
+        noteButton.setAttribute("aria-label", `Редактировать заметку к «${anime.title}»`);
+        noteButton.appendChild(iconNode("pencil"));
+        noteButton.addEventListener("click", () => openDetail(anime.id, { focusNote: true }));
+
+        const deleteButton = make("button", "icon-button icon-button--danger");
+        deleteButton.type = "button";
+        deleteButton.title = "Удалить из списка";
+        deleteButton.setAttribute("aria-label", `Удалить «${anime.title}» из списка`);
+        deleteButton.appendChild(iconNode("trash"));
+        deleteButton.addEventListener("click", () => requestDelete(anime));
+
+        actions.append(noteButton, deleteButton);
+        footer.append(date, actions);
+
+        card.append(posterButton, body, footer);
+        return card;
+      }
+
+      function renderAnimes() {
+        if (state.loading) return;
+        grid.setAttribute("aria-busy", "false");
+
+        if (!state.animes.length) {
+          clearFiltersState();
+          updateCount(0);
+          renderFilterControls();
+          grid.replaceChildren(buildEmptyState());
+          return;
+        }
+
+        const filtered = getFilteredAnimes();
+        updateCount(filtered.length);
+        renderFilterControls();
+
+        if (!filtered.length) {
+          grid.replaceChildren(buildFilteredEmptyState());
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((anime) => fragment.appendChild(buildAnimeCard(anime)));
+        grid.replaceChildren(fragment);
+      }
+
+      async function loadAnimes({ silent = false } = {}) {
+        if (!silent) {
+          state.loading = true;
+          renderSkeletons();
+        }
+
+        try {
+          const data = await requestJson("/api/animes");
+          if (!Array.isArray(data)) {
+            throw new Error("Сервер вернул список в неожиданном формате.");
+          }
+          state.animes = data;
+          state.loading = false;
+          renderAnimes();
+        } catch (error) {
+          if (silent) {
+            state.loading = false;
+            showToast(errorMessage(error), "error");
+            return;
+          }
+          state.loading = false;
+          renderLoadError(errorMessage(error));
+        }
+      }
+
+      /* ---------- Карточка и заметка ---------- */
+
+      function addMetaChip(text, modifier) {
+        const chip = make("span", modifier ? `meta-chip ${modifier}` : "meta-chip", text);
+        detailMeta.appendChild(chip);
+      }
+
+      function renderDetailMeta(anime) {
+        detailMeta.replaceChildren();
+
+        if (anime.year) addMetaChip(String(anime.year));
+        const kind = kindLabel(anime.kind);
+        if (kind) addMetaChip(kind);
+        if (anime.episodes) addMetaChip(`${anime.episodes} эп.`);
+        if (anime.score) {
+          addMetaChip(`Shikimori ★ ${Number(anime.score).toFixed(1)}`);
+        }
+        const status = statusLabel(anime.status);
+        if (status) addMetaChip(status);
+
+        (anime.genres || []).forEach((genre) => {
+          if (genre) addMetaChip(genre, "meta-chip--genre");
+        });
+
+        detailMeta.hidden = detailMeta.childElementCount === 0;
+      }
+
+      function isNoteDirty() {
+        return state.activeAnimeId !== null && noteInput.value.trim() !== state.noteInitial;
+      }
+
+      function updateNoteControls() {
+        const active = state.activeAnimeId !== null;
+        const changed = noteInput.value.trim() !== state.noteInitial;
+
+        noteCounter.textContent = `${noteInput.value.length} / ${NOTE_MAX_LENGTH}`;
+        noteSaveButton.disabled = !active || state.noteSaving || !changed;
+        noteSaveButton.textContent = state.noteSaving ? "Сохраняю…" : "Сохранить";
+        noteInput.readOnly = state.noteSaving;
+        detailDeleteButton.disabled = state.noteSaving || state.personalBusy;
+      }
+
+      function openDetail(entryId, { focusNote = false } = {}) {
+        const anime = state.animes.find((item) => item.id === entryId);
+        if (!anime) return;
+
+        state.activeAnimeId = anime.id;
+        state.noteInitial = anime.note || "";
+        state.noteSaving = false;
+        state.personalBusy = false;
+
+        syncTagLibrary(anime.my_tags || []);
+        fillPoster(detailPoster, anime, `Обложка аниме «${anime.title}»`);
+        detailTitle.textContent = anime.title;
+
+        const titles = secondaryTitles(anime);
+        detailOriginal.textContent = titles.join(" · ");
+        detailOriginal.hidden = titles.length === 0;
+
+        renderDetailMeta(anime);
+
+        if (anime.description) {
+          detailDescription.textContent = anime.description;
+          detailDescription.classList.remove("is-empty");
+        } else {
+          detailDescription.textContent = "Описание отсутствует.";
+          detailDescription.classList.add("is-empty");
+        }
+
+        myTagInput.value = "";
+        renderPersonalState();
+        noteInput.value = state.noteInitial;
+        updateNoteControls();
+
+        if (!detailDialog.open) {
+          openDialog(detailDialog);
+          detailBody.scrollTop = 0;
+        }
+
+        if (focusNote) {
+          requestAnimationFrame(() => {
+            noteInput.focus();
+            const end = noteInput.value.length;
+            noteInput.setSelectionRange(end, end);
+          });
+        }
+      }
+
+      function requestCloseDetail() {
+        if (!detailDialog.open) return;
+
+        if (state.noteSaving) {
+          showToast("Подождите, заметка сохраняется.", "info");
+          return;
+        }
+
+        if (state.personalBusy) {
+          showToast("Подождите, данные сохраняются.", "info");
+          return;
+        }
+
+        if (
+          isNoteDirty() &&
+          !window.confirm("В заметке есть несохранённые изменения. Закрыть карточку без сохранения?")
+        ) {
+          return;
+        }
+
+        detailDialog.close();
+      }
+
+      async function saveNote() {
+        if (state.activeAnimeId === null || state.noteSaving) return;
+
+        const entryId = state.activeAnimeId;
+        const note = noteInput.value;
+
+        state.noteSaving = true;
+        updateNoteControls();
+
+        try {
+          const updated = await requestJson(`/api/animes/${entryId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ note }),
+          });
+
+          replaceAnime(updated);
+
+          if (detailDialog.open && state.activeAnimeId === updated.id) {
+            state.noteInitial = updated.note || "";
+            noteInput.value = state.noteInitial;
+          }
+
+          renderAnimes();
+          showToast("Заметка сохранена.", "success");
+        } catch (error) {
+          if (error.status === 404) {
+            showToast("Запись не найдена. Список обновлён.", "error");
+            if (detailDialog.open) detailDialog.close();
+            await loadAnimes({ silent: true });
+          } else {
+            showToast(errorMessage(error), "error");
+          }
+        } finally {
+          state.noteSaving = false;
+          if (detailDialog.open && state.activeAnimeId === entryId) {
+            updateNoteControls();
+          }
+        }
+      }
+
+      /* ---------- Личные данные: рейтинг, теги, шаблоны ---------- */
+
+      function renderPersonalState() {
+        const anime = getActiveAnime();
+        if (!anime) return;
+
+        myRatingSelect.value = anime.my_rating == null ? "" : String(anime.my_rating);
+        renderMyTags(anime);
+        renderDetailTemplates();
+        updatePersonalControls();
+      }
+
+      function renderMyTags(anime) {
+        myTagsList.replaceChildren();
+        const tags = anime.my_tags || [];
+
+        if (tags.length === 0) {
+          myTagsList.appendChild(make("p", "personal-empty", "Тегов пока нет."));
+        } else {
+          tags.forEach((tag) => {
+            myTagsList.appendChild(
+              buildTagChip(tag, { removable: true, onRemove: removeTagFromActive })
+            );
+          });
+        }
+
+        updateTagSuggestions();
+      }
+
+      function renderDetailTemplates() {
+        detailTemplates.replaceChildren();
+        const active = getActiveAnime();
+
+        if (state.templates.length === 0) {
+          detailTemplates.appendChild(
+            make("p", "personal-empty", "Шаблонов пока нет. Создайте из тегов.")
+          );
+          return;
+        }
+
+        state.templates.forEach((template) => {
+          const button = make("button", "template-chip", template.name);
+          button.type = "button";
+          button.disabled = state.personalBusy || !active;
+          const tagNames = (template.tags || []).map((tag) => tag.name).join(", ");
+          button.title = tagNames
+            ? `Применить шаблон: ${tagNames}`
+            : "Применить шаблон";
+          button.setAttribute("aria-label", `Применить шаблон «${template.name}»`);
+          button.addEventListener("click", () => applyTemplateToActive(template));
+          detailTemplates.appendChild(button);
+        });
+      }
+
+      function updatePersonalControls() {
+        const anime = getActiveAnime();
+        const active = Boolean(anime);
+        const busy = state.personalBusy;
+
+        myRatingSelect.disabled = !active || busy;
+        myTagInput.disabled = !active || busy;
+        myTagAddButton.disabled = !active || busy;
+        templateSaveCurrentButton.disabled =
+          !active || busy || !(anime && (anime.my_tags || []).length);
+        templateManageButton.disabled = !active || busy;
+
+        myTagsList
+          .querySelectorAll(".tag-chip__remove")
+          .forEach((button) => { button.disabled = busy; });
+        detailTemplates
+          .querySelectorAll("button")
+          .forEach((button) => { button.disabled = busy || !active; });
+
+        detailDeleteButton.disabled = state.noteSaving || busy;
+      }
+
+      async function loadTags() {
+        try {
+          const data = await requestJson("/api/tags");
+          if (!Array.isArray(data)) {
+            throw new Error("Сервер вернул теги в неожиданном формате.");
+          }
+          state.allTags = data.slice().sort(compareTags);
+          updateTagSuggestions();
+
+          if (templatesDialog.open && state.templateEditor === null) {
+            renderTemplatesList();
+          }
+        } catch (error) {
+          console.error("Не удалось загрузить теги", error);
+          showToast("Не удалось загрузить библиотеку тегов.", "error");
+        }
+      }
+
+      async function loadTemplates() {
+        try {
+          const data = await requestJson("/api/tag-templates");
+          if (!Array.isArray(data)) {
+            throw new Error("Сервер вернул шаблоны в неожиданном формате.");
+          }
+          state.templates = data.slice().sort(compareTemplates);
+          renderDetailTemplates();
+
+          if (templatesDialog.open && state.templateEditor === null) {
+            renderTemplatesList();
+          }
+        } catch (error) {
+          console.error("Не удалось загрузить шаблоны", error);
+          showToast("Не удалось загрузить шаблоны тегов.", "error");
+        }
+      }
+
+      async function saveRatingFromSelect() {
+        const anime = getActiveAnime();
+        if (!anime || state.personalBusy) return;
+
+        const previous = anime.my_rating;
+        const value = myRatingSelect.value === "" ? null : Number(myRatingSelect.value);
+        state.personalBusy = true;
+        updatePersonalControls();
+
+        try {
+          const updated = await requestJson(`/api/animes/${anime.id}/rating`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ my_rating: value }),
+          });
+
+          replaceAnime(updated);
+          renderAnimes();
+          if (detailDialog.open && state.activeAnimeId === updated.id) {
+            renderPersonalState();
+          }
+          showToast("Оценка сохранена.", "success");
+        } catch (error) {
+          myRatingSelect.value = previous == null ? "" : String(previous);
+          showToast(errorMessage(error), "error");
+        } finally {
+          state.personalBusy = false;
+          if (detailDialog.open) updatePersonalControls();
+        }
+      }
+
+      async function addTagFromInput(event) {
+        event.preventDefault();
+        const anime = getActiveAnime();
+        if (!anime || state.personalBusy) return;
+
+        const rawName = myTagInput.value.trim();
+        if (!rawName) {
+          myTagInput.focus();
+          return;
+        }
+        if (rawName.length > TAG_MAX_LENGTH) {
+          showToast(`Тег не должен быть длиннее ${TAG_MAX_LENGTH} символов.`, "error");
+          return;
+        }
+
+        let added = false;
+        state.personalBusy = true;
+        updatePersonalControls();
+
+        try {
+          const updated = await requestJson(`/api/animes/${anime.id}/tags`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: rawName }),
+          });
+
+          replaceAnime(updated);
+          syncTagLibrary(updated.my_tags || []);
+          renderAnimes();
+
+          if (detailDialog.open && state.activeAnimeId === updated.id) {
+            myTagInput.value = "";
+            renderPersonalState();
+            added = true;
+          }
+        } catch (error) {
+          showToast(errorMessage(error), "error");
+        } finally {
+          state.personalBusy = false;
+          if (detailDialog.open) {
+            updatePersonalControls();
+            if (added) myTagInput.focus();
+          }
+        }
+      }
+
+      async function removeTagFromActive(tag) {
+        const anime = getActiveAnime();
+        if (!anime || state.personalBusy) return;
+
+        state.personalBusy = true;
+        updatePersonalControls();
+
+        try {
+          const updated = await requestJson(
+            `/api/animes/${anime.id}/tags/${tag.id}`,
+            { method: "DELETE" }
+          );
+
+          replaceAnime(updated);
+          renderAnimes();
+          if (detailDialog.open && state.activeAnimeId === updated.id) {
+            renderPersonalState();
+          }
+        } catch (error) {
+          showToast(errorMessage(error), "error");
+        } finally {
+          state.personalBusy = false;
+          if (detailDialog.open) updatePersonalControls();
+        }
+      }
+
+      async function applyTemplateToActive(template) {
+        const anime = getActiveAnime();
+        if (!anime || state.personalBusy) return;
+
+        state.personalBusy = true;
+        updatePersonalControls();
+
+        try {
+          const updated = await requestJson(
+            `/api/animes/${anime.id}/tags/apply-template`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ template_id: template.id }),
+            }
+          );
+
+          replaceAnime(updated);
+          syncTagLibrary(updated.my_tags || []);
+          renderAnimes();
+          if (detailDialog.open && state.activeAnimeId === updated.id) {
+            renderPersonalState();
+          }
+          showToast(`Шаблон «${template.name}» применён.`, "success");
+        } catch (error) {
+          showToast(errorMessage(error), "error");
+        } finally {
+          state.personalBusy = false;
+          if (detailDialog.open) updatePersonalControls();
+        }
+      }
+
+      function setTemplatesHeader(title, subtitle) {
+        templatesDialogTitle.textContent = title;
+        templatesDialogSub.textContent = subtitle;
+      }
+
+      function openTemplatesManager() {
+        if (state.personalBusy) return;
+        state.templateBusy = false;
+        renderTemplatesList();
+        if (!templatesDialog.open) openDialog(templatesDialog);
+      }
+
+      function openTemplateEditor({ template = null, selectedTagIds = [] } = {}) {
+        if (state.personalBusy) return;
+
+        state.templateEditor = {
+          id: template ? template.id : null,
+          name: template ? template.name : "",
+          selectedTagIds: new Set(
+            template ? (template.tags || []).map((tag) => tag.id) : selectedTagIds
+          ),
+        };
+        renderTemplateEditor();
+        if (!templatesDialog.open) openDialog(templatesDialog);
+      }
+
+      function renderTemplatesList() {
+        state.templateEditor = null;
+        setTemplatesHeader(
+          "Шаблоны тегов",
+          "Шаблон применяется одной кнопкой и добавляет теги к уже выбранным."
+        );
+        templatesDialogBody.replaceChildren();
+
+        const manager = make("div", "template-manager");
+        const canCreate = state.allTags.length > 0 && !state.templateBusy;
+
+        const createButton = () => {
+          const button = make("button", "btn btn-primary btn-small", "Новый шаблон");
+          button.type = "button";
+          button.prepend(iconNode("plus"));
+          button.disabled = !canCreate;
+          button.addEventListener("click", () => openTemplateEditor());
+          return button;
+        };
+
+        if (state.templates.length === 0) {
+          const empty = make("div", "template-empty");
+          empty.appendChild(
+            make(
+              "p",
+              "",
+              state.allTags.length > 0
+                ? "Шаблонов пока нет. Создайте набор из тегов, которые уже есть в библиотеке."
+                : "Шаблонов пока нет. Сначала добавьте хотя бы один тег в карточке аниме — он появится в библиотеке."
+            )
+          );
+          empty.appendChild(createButton());
+          manager.appendChild(empty);
+        } else {
+          state.templates.forEach((template) => {
+            const row = make("article", "template-row");
+            const info = make("div", "template-row-info");
+            info.appendChild(make("h3", "template-row-name", template.name));
+
+            const tagsWrap = make("div", "template-row-tags");
+            (template.tags || []).forEach((tag) => tagsWrap.appendChild(buildTagChip(tag)));
+            info.appendChild(tagsWrap);
+
+            const actions = make("div", "template-row-actions");
+
+            const editButton = make("button", "icon-button");
+            editButton.type = "button";
+            editButton.title = "Изменить шаблон";
+            editButton.setAttribute("aria-label", `Изменить шаблон «${template.name}»`);
+            editButton.disabled = state.templateBusy;
+            editButton.appendChild(iconNode("pencil"));
+            editButton.addEventListener("click", () =>
+              openTemplateEditor({ template })
+            );
+
+            const deleteButton = make("button", "icon-button icon-button--danger");
+            deleteButton.type = "button";
+            deleteButton.title = "Удалить шаблон";
+            deleteButton.setAttribute(
+              "aria-label",
+              `Удалить шаблон «${template.name}»`
+            );
+            deleteButton.disabled = state.templateBusy;
+            deleteButton.appendChild(iconNode("trash"));
+            deleteButton.addEventListener("click", () =>
+              deleteTemplateFromManager(template)
+            );
+
+            actions.append(editButton, deleteButton);
+            row.append(info, actions);
+            manager.appendChild(row);
+          });
+
+          const footer = make("div", "template-manager-footer");
+          footer.appendChild(createButton());
+          manager.appendChild(footer);
+        }
+
+        templatesDialogBody.appendChild(manager);
+      }
+
+      function renderTemplateEditor() {
+        if (!state.templateEditor) return;
+
+        const isEditing = state.templateEditor.id !== null;
+        setTemplatesHeader(
+          isEditing ? "Изменить шаблон" : "Новый шаблон",
+          "Название и набор тегов. Новый тег сначала добавьте в карточке аниме."
+        );
+        templatesDialogBody.replaceChildren();
+
+        const form = make("form", "template-form");
+        form.noValidate = true;
+
+        const nameField = make("label", "template-field");
+        nameField.appendChild(make("span", "personal-label", "Название"));
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.id = "template-name-input";
+        nameInput.maxLength = TEMPLATE_NAME_MAX_LENGTH;
+        nameInput.placeholder = "Например, «Любимое»";
+        nameInput.autocomplete = "off";
+        nameInput.value = state.templateEditor.name;
+        nameField.appendChild(nameInput);
+        form.appendChild(nameField);
+
+        const fieldset = document.createElement("fieldset");
+        fieldset.className = "template-tags-fieldset";
+        fieldset.appendChild(make("legend", "personal-label", "Теги шаблона"));
+
+        if (state.allTags.length === 0) {
+          fieldset.appendChild(
+            make(
+              "p",
+              "personal-empty",
+              "В библиотеке пока нет тегов. Сначала добавьте тег в карточке аниме."
+            )
+          );
+        } else {
+          const options = make("div", "template-tag-options");
+          state.allTags.forEach((tag) => {
+            const label = make("label", "template-tag-option");
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.className = "template-tag-checkbox";
+            checkbox.value = String(tag.id);
+            checkbox.checked = state.templateEditor.selectedTagIds.has(tag.id);
+            label.append(checkbox, make("span", "", tag.name));
+            options.appendChild(label);
+          });
+          fieldset.appendChild(options);
+        }
+        form.appendChild(fieldset);
+
+        const error = make("p", "template-form-error");
+        error.id = "template-form-error";
+        error.hidden = true;
+        form.appendChild(error);
+
+        const actions = make("div", "template-form-actions");
+
+        const backButton = make("button", "btn btn-ghost btn-small", "Назад");
+        backButton.type = "button";
+        backButton.id = "template-editor-back";
+        backButton.disabled = state.templateBusy;
+        backButton.addEventListener("click", () => {
+          if (state.templateBusy) return;
+          renderTemplatesList();
+        });
+
+        const saveButton = make("button", "btn btn-primary btn-small", "Сохранить");
+        saveButton.type = "submit";
+        saveButton.id = "template-editor-save";
+        saveButton.disabled = state.templateBusy || state.allTags.length === 0;
+
+        actions.append(backButton, saveButton);
+        form.appendChild(actions);
+        form.addEventListener("submit", saveTemplateFromEditor);
+
+        templatesDialogBody.appendChild(form);
+        requestAnimationFrame(() => nameInput.focus());
+      }
+
+      async function saveTemplateFromEditor(event) {
+        event.preventDefault();
+        if (state.templateBusy || !state.templateEditor) return;
+
+        const form = event.currentTarget;
+        const nameInput = form.querySelector("#template-name-input");
+        const error = form.querySelector("#template-form-error");
+        const saveButton = form.querySelector("#template-editor-save");
+        const name = nameInput.value.trim();
+        const tagIds = Array.from(
+          form.querySelectorAll(".template-tag-checkbox:checked")
+        ).map((checkbox) => Number(checkbox.value));
+
+        const showError = (message) => {
+          error.textContent = message;
+          error.hidden = false;
+        };
+
+        if (!name) {
+          showError("Введите название шаблона.");
+          nameInput.focus();
+          return;
+        }
+        if (name.length > TEMPLATE_NAME_MAX_LENGTH) {
+          showError(`Название не должно быть длиннее ${TEMPLATE_NAME_MAX_LENGTH} символов.`);
+          nameInput.focus();
+          return;
+        }
+        if (tagIds.length === 0) {
+          showError("Выберите хотя бы один тег.");
+          return;
+        }
+
+        error.hidden = true;
+        state.templateBusy = true;
+        saveButton.disabled = true;
+        saveButton.textContent = "Сохраняю…";
+
+        const editingId = state.templateEditor.id;
+        try {
+          const saved = await requestJson(
+            editingId === null ? "/api/tag-templates" : `/api/tag-templates/${editingId}`,
+            {
+              method: editingId === null ? "POST" : "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, tag_ids: tagIds }),
+            }
+          );
+
+          const index = state.templates.findIndex((item) => item.id === saved.id);
+          if (index === -1) {
+            state.templates.push(saved);
+          } else {
+            state.templates[index] = saved;
+          }
+          state.templates.sort(compareTemplates);
+          state.templateEditor = null;
+          state.templateBusy = false;
+          templatesDialog.close();
+          renderDetailTemplates();
+          showToast("Шаблон сохранён.", "success");
+        } catch (errorObject) {
+          state.templateBusy = false;
+          saveButton.disabled = false;
+          saveButton.textContent = "Сохранить";
+          showError(errorMessage(errorObject));
+        }
+      }
+
+      async function deleteTemplateFromManager(template) {
+        if (state.templateBusy) return;
+        if (
+          !window.confirm(
+            `Удалить шаблон «${template.name}»? Теги у аниме и в библиотеке останутся.`
+          )
+        ) {
+          return;
+        }
+
+        state.templateBusy = true;
+        renderTemplatesList();
+
+        try {
+          await requestJson(`/api/tag-templates/${template.id}`, { method: "DELETE" });
+          state.templates = state.templates.filter((item) => item.id !== template.id);
+          renderDetailTemplates();
+          showToast(`Шаблон «${template.name}» удалён.`, "success");
+        } catch (error) {
+          showToast(errorMessage(error), "error");
+        } finally {
+          state.templateBusy = false;
+          if (templatesDialog.open) renderTemplatesList();
+        }
+      }
+
+      function saveCurrentTagsAsTemplate() {
+        const anime = getActiveAnime();
+        if (!anime || state.personalBusy) return;
+        const tags = anime.my_tags || [];
+        if (tags.length === 0) return;
+
+        syncTagLibrary(tags);
+        openTemplateEditor({ selectedTagIds: tags.map((tag) => tag.id) });
+      }
+
+      /* ---------- Поиск и добавление ---------- */
+
+      function setSearchBusy(busy) {
+        state.searchBusy = busy;
+        searchButton.disabled = busy;
+        searchButton.classList.toggle("is-busy", busy);
+        searchButton.setAttribute("aria-busy", busy ? "true" : "false");
+        searchButtonLabel.textContent = busy ? "Ищу…" : "Добавить";
+      }
+
+      function showSearchHint(message) {
+        searchHint.textContent = message;
+        searchHint.hidden = false;
+        searchInput.setAttribute("aria-invalid", "true");
+      }
+
+      function clearSearchHint() {
+        searchHint.hidden = true;
+        searchHint.textContent = "";
+        searchInput.removeAttribute("aria-invalid");
+      }
+
+      function searchHeader(title, subtitle = "") {
+        searchDialogTitle.textContent = title;
+        searchDialogSub.textContent = subtitle;
+      }
+
+      function buildState({ icon, title, text, actions = [], spinner = false }) {
+        const stateNode = make("div", "state");
+        if (spinner) {
+          stateNode.appendChild(make("div", "spinner"));
+        } else {
+          const iconWrap = make("div", "state-icon");
+          iconWrap.appendChild(iconNode(icon));
+          stateNode.appendChild(iconWrap);
+        }
+        stateNode.appendChild(make("h3", "", title));
+        if (text) stateNode.appendChild(make("p", "", text));
+
+        if (actions.length) {
+          const actionsWrap = make("div", "state-actions");
+          actions.forEach((action) => {
+            const button = make(
+              "button",
+              action.className || "btn btn-ghost",
+              action.label
+            );
+            button.type = "button";
+            if (action.icon) button.prepend(iconNode(action.icon));
+            button.addEventListener("click", action.onClick);
+            actionsWrap.appendChild(button);
+          });
+          stateNode.appendChild(actionsWrap);
+        }
+        return stateNode;
+      }
+
+      function renderSearchLoading(query) {
+        searchHeader("Поиск аниме", `Запрос: «${query}»`);
+        searchDialogBody.setAttribute("aria-busy", "true");
+        searchDialogBody.replaceChildren(
+          buildState({
+            title: "Ищу на Shikimori…",
+            text: "Обычно это занимает пару секунд.",
+            spinner: true,
+          })
+        );
+      }
+
+      function closeSearchAndFocusInput() {
+        searchDialog.close();
+        searchInput.focus();
+        searchInput.select();
+      }
+
+      function renderSearchError(query, message) {
+        searchDialogBody.setAttribute("aria-busy", "false");
+        searchHeader("Поиск аниме", `Запрос: «${query}»`);
+        searchDialogBody.replaceChildren(
+          buildState({
+            icon: "alert",
+            title: "Поиск не удался",
+            text: message,
+            actions: [
+              {
+                label: "Повторить",
+                className: "btn btn-primary",
+                icon: "refresh",
+                onClick: () => startSearch(state.searchQuery),
+              },
+              {
+                label: "Закрыть",
+                className: "btn btn-ghost",
+                onClick: () => searchDialog.close(),
+              },
+            ],
+          })
+        );
+      }
+
+      function renderSearchEmpty() {
+        searchDialogBody.setAttribute("aria-busy", "false");
+        searchDialogBody.appendChild(
+          buildState({
+            icon: "search",
+            title: "Ничего не найдено",
+            text: "Попробуйте другое название — на русском или английском.",
+            actions: [
+              {
+                label: "Изменить запрос",
+                className: "btn btn-primary",
+                icon: "search",
+                onClick: closeSearchAndFocusInput,
+              },
+            ],
+          })
+        );
+      }
+
+      function markResultAdded(button, result) {
+        button.disabled = true;
+        button.classList.remove("is-busy");
+        button.classList.add("is-added");
+        button.textContent = "✓ В списке";
+        button.setAttribute("aria-label", `«${result.title}» уже в списке`);
+
+        const actions = button.closest(".result-actions");
+        const oldLabel = actions ? actions.querySelector(".result-old") : null;
+        if (oldLabel) oldLabel.hidden = true;
+      }
+
+      function buildSearchResult(result) {
+        const card = make("article", "result-card");
+
+        const thumb = make("div", "result-thumb", firstLetter(result.title));
+        thumb.setAttribute("aria-hidden", "true");
+        const hue = hashString(`${result.shikimori_id}:${result.title}`) % 360;
+        thumb.style.setProperty("--poster-hue", String(hue));
+
+        const content = make("div", "result-content");
+
+        const heading = make("div", "result-heading");
+        heading.appendChild(make("h3", "", result.title));
+        if (result.year) heading.appendChild(make("span", "result-year", String(result.year)));
+        content.appendChild(heading);
+
+        const alt = secondaryTitles(result).join(" · ");
+        if (alt) content.appendChild(make("p", "result-alt", alt));
+
+        const parts = metaParts(result, true);
+        if (parts.length) content.appendChild(make("p", "result-meta", parts.join(" · ")));
+
+        if (result.description) {
+          content.appendChild(make("p", "result-description", result.description));
+        }
+
+        const actions = make("div", "result-actions");
+
+        const oldLabel = make("label", "result-old");
+        oldLabel.title = "Добавить с датой 01.01.2025";
+        const oldCheckbox = document.createElement("input");
+        oldCheckbox.type = "checkbox";
+        oldCheckbox.className = "result-old-checkbox";
+        oldCheckbox.disabled = Boolean(result.in_list);
+        oldLabel.append(oldCheckbox, make("span", "", "Просмотрено давно"));
+
+        const addButton = make("button", "btn btn-primary btn-small result-add");
+        addButton.type = "button";
+
+        if (result.in_list) {
+          markResultAdded(addButton, result);
+        } else {
+          addButton.textContent = "Добавить";
+          addButton.setAttribute("aria-label", `Добавить «${result.title}» в список`);
+          addButton.addEventListener("click", () =>
+            addSearchResult(result, addButton, oldCheckbox)
+          );
+        }
+
+        actions.append(oldLabel, addButton);
+        card.append(thumb, content, actions);
+        return card;
+      }
+
+      function renderSearchResults(data) {
+        state.searchResults = data.results;
+        searchDialogBody.setAttribute("aria-busy", "false");
+        searchDialogBody.replaceChildren();
+
+        const found = data.results.length;
+        const sourceSuffix =
+          data.source === "cache"
+            ? " · локальный кэш"
+            : data.source === "mirror"
+              ? " · резервное зеркало"
+              : "";
+        const foundLabel = found ? `найдено: ${found}` : "ничего не найдено";
+        searchHeader(
+          "Результаты поиска",
+          `Запрос: «${data.query}» · ${foundLabel}${sourceSuffix}`
+        );
+
+        if (data.warning) {
+          const notice = make("div", "notice");
+          notice.appendChild(iconNode("info"));
+          notice.appendChild(make("p", "", data.warning));
+          searchDialogBody.appendChild(notice);
+        }
+
+        if (!found) {
+          renderSearchEmpty();
+          return;
+        }
+
+        const list = make("div", "results");
+        data.results.forEach((result) => list.appendChild(buildSearchResult(result)));
+        searchDialogBody.appendChild(list);
+      }
+
+      async function addSearchResult(result, button, oldCheckbox) {
+        if (result.in_list || button.disabled) return;
+
+        const watchedLongAgo = Boolean(oldCheckbox && oldCheckbox.checked);
+        button.disabled = true;
+        if (oldCheckbox) oldCheckbox.disabled = true;
+        button.classList.add("is-busy");
+        button.textContent = "Добавляю…";
+        button.setAttribute("aria-label", `Добавляю «${result.title}»`);
+
+        try {
+          const anime = await requestJson("/api/animes", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              shikimori_id: result.shikimori_id,
+              watched_long_ago: watchedLongAgo,
+            }),
+          });
+
+          result.in_list = true;
+          if (!state.animes.some((item) => item.id === anime.id)) {
+            state.animes.push(anime);
+          } else {
+            replaceAnime(anime);
+          }
+          state.animes.sort(compareAnimes);
+          markResultAdded(button, result);
+          renderAnimes();
+          showToast(
+            watchedLongAgo
+              ? `«${anime.title}» добавлено в конец списка.`
+              : `«${anime.title}» добавлено в список.`,
+            "success"
+          );
+        } catch (error) {
+          if (error.status === 409) {
+            result.in_list = true;
+            markResultAdded(button, result);
+            showToast("Это аниме уже есть в списке.", "info");
+            loadAnimes({ silent: true });
+            return;
+          }
+
+          button.disabled = false;
+          if (oldCheckbox) oldCheckbox.disabled = false;
+          button.classList.remove("is-busy");
+          button.textContent = "Добавить";
+          button.setAttribute("aria-label", `Добавить «${result.title}» в список`);
+          showToast(errorMessage(error), "error");
+        }
+      }
+
+      async function startSearch(rawQuery) {
+        const query = String(rawQuery ?? "").trim();
+
+        if (query.length < SEARCH_MIN_LENGTH) {
+          showSearchHint("Введите хотя бы 2 символа для поиска.");
+          searchInput.focus();
+          return;
+        }
+
+        if (state.searchBusy && state.activeSearchController) return;
+
+        clearSearchHint();
+        searchInput.value = query;
+        state.searchQuery = query;
+
+        const requestId = ++state.searchRequestId;
+        if (state.activeSearchController) {
+          state.activeSearchController.abort();
+        }
+        const controller = new AbortController();
+        state.activeSearchController = controller;
+
+        searchDialogBody.replaceChildren();
+        if (!searchDialog.open) openDialog(searchDialog);
+        renderSearchLoading(query);
+        setSearchBusy(true);
+        state.searchResults = [];
+
+        try {
+          const queryString = new URLSearchParams({ q: query }).toString();
+          const data = await requestJson(`/api/search?${queryString}`, {
+            signal: controller.signal,
+          });
+
+          if (requestId !== state.searchRequestId) return;
+          if (!data || !Array.isArray(data.results)) {
+            throw new Error("Сервер вернул результаты в неожиданном формате.");
+          }
+          renderSearchResults(data);
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+          if (requestId !== state.searchRequestId) return;
+          renderSearchError(query, errorMessage(error));
+        } finally {
+          if (requestId === state.searchRequestId) {
+            if (state.activeSearchController === controller) {
+              state.activeSearchController = null;
+            }
+            setSearchBusy(false);
+          }
+        }
+      }
+
+      /* ---------- Удаление ---------- */
+
+      function setConfirmBusy(busy) {
+        state.deleteBusy = busy;
+        confirmCancel.disabled = busy;
+        confirmDelete.disabled = busy;
+        confirmDelete.textContent = busy ? "Удаляю…" : "Удалить";
+      }
+
+      function requestDelete(anime) {
+        state.pendingDelete = {
+          id: anime.id,
+          shikimoriId: anime.shikimori_id,
+          title: anime.title,
+        };
+        confirmText.textContent =
+          `«${anime.title}» будет удалено из списка. Обложка и описание останутся ` +
+          "в локальном кэше, поэтому аниме можно будет добавить снова.";
+        setConfirmBusy(false);
+        if (!confirmDialog.open) openDialog(confirmDialog);
+      }
+
+      async function performDelete() {
+        if (!state.pendingDelete || state.deleteBusy) return;
+
+        const pending = state.pendingDelete;
+        setConfirmBusy(true);
+
+        try {
+          await requestJson(`/api/animes/${pending.id}`, { method: "DELETE" });
+
+          state.animes = state.animes.filter((item) => item.id !== pending.id);
+          state.searchResults.forEach((result) => {
+            if (result.shikimori_id === pending.shikimoriId) result.in_list = false;
+          });
+
+          confirmDialog.close();
+          if (detailDialog.open && state.activeAnimeId === pending.id) {
+            detailDialog.close();
+          }
+
+          renderAnimes();
+          showToast(`«${pending.title}» удалено из списка.`, "success");
+        } catch (error) {
+          setConfirmBusy(false);
+          showToast(errorMessage(error), "error");
+        }
+      }
+
+      /* ---------- События ---------- */
+
+      listSearchInput.addEventListener("input", () => {
+        state.filters.query = listSearchInput.value;
+        renderAnimes();
+      });
+
+      filtersResetButton.addEventListener("click", resetFilters);
+      tagModeAllButton.addEventListener("click", () => setTagFilterMode("all"));
+      tagModeAnyButton.addEventListener("click", () => setTagFilterMode("any"));
+
+      searchForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        startSearch(searchInput.value);
+      });
+
+      searchInput.addEventListener("input", () => {
+        if (!searchHint.hidden) clearSearchHint();
+      });
+
+      searchClose.addEventListener("click", () => searchDialog.close());
+
+      searchDialog.addEventListener("click", (event) => {
+        if (event.target === searchDialog) searchDialog.close();
+      });
+
+      searchDialog.addEventListener("close", () => {
+        if (state.activeSearchController) {
+          state.activeSearchController.abort();
+          state.activeSearchController = null;
+          state.searchRequestId += 1;
+          setSearchBusy(false);
+        }
+        syncBodyLock();
+      });
+
+      detailClose.addEventListener("click", requestCloseDetail);
+
+      detailDialog.addEventListener("cancel", (event) => {
+        if (state.noteSaving) {
+          event.preventDefault();
+          showToast("Подождите, заметка сохраняется.", "info");
+          return;
+        }
+        if (state.personalBusy) {
+          event.preventDefault();
+          showToast("Подождите, данные сохраняются.", "info");
+          return;
+        }
+        if (isNoteDirty()) {
+          event.preventDefault();
+          if (
+            window.confirm(
+              "В заметке есть несохранённые изменения. Закрыть карточку без сохранения?"
+            )
+          ) {
+            detailDialog.close();
+          }
+        }
+      });
+
+      detailDialog.addEventListener("close", () => {
+        state.activeAnimeId = null;
+        state.noteInitial = "";
+        state.noteSaving = false;
+        state.personalBusy = false;
+        syncBodyLock();
+      });
+
+      noteInput.addEventListener("input", updateNoteControls);
+      noteSaveButton.addEventListener("click", saveNote);
+
+      myRatingSelect.addEventListener("change", saveRatingFromSelect);
+      tagAddForm.addEventListener("submit", addTagFromInput);
+      templateSaveCurrentButton.addEventListener("click", saveCurrentTagsAsTemplate);
+      templateManageButton.addEventListener("click", openTemplatesManager);
+
+      templatesClose.addEventListener("click", () => {
+        if (state.templateBusy) {
+          showToast("Подождите, шаблон сохраняется.", "info");
+          return;
+        }
+        templatesDialog.close();
+      });
+
+      templatesDialog.addEventListener("cancel", (event) => {
+        if (state.templateBusy) event.preventDefault();
+      });
+
+      templatesDialog.addEventListener("close", () => {
+        state.templateEditor = null;
+        state.templateBusy = false;
+        syncBodyLock();
+      });
+
+      detailDeleteButton.addEventListener("click", () => {
+        if (state.activeAnimeId === null) return;
+        if (state.noteSaving || state.personalBusy) return;
+        const anime = state.animes.find((item) => item.id === state.activeAnimeId);
+        if (anime) requestDelete(anime);
+      });
+
+      confirmCancel.addEventListener("click", () => {
+        if (!state.deleteBusy) confirmDialog.close();
+      });
+
+      confirmDelete.addEventListener("click", performDelete);
+
+      confirmDialog.addEventListener("cancel", (event) => {
+        if (state.deleteBusy) event.preventDefault();
+      });
+
+      confirmDialog.addEventListener("click", (event) => {
+        if (event.target === confirmDialog && !state.deleteBusy) {
+          confirmDialog.close();
+        }
+      });
+
+      confirmDialog.addEventListener("close", () => {
+        state.pendingDelete = null;
+        setConfirmBusy(false);
+        syncBodyLock();
+      });
+
+      /* ---------- Старт ---------- */
+
+      injectStaticIcons();
+      loadAnimes();
+      loadTags();
+      loadTemplates();
+    })();
+  </script>
+</body>
+</html>

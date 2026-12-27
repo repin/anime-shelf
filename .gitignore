@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Локальная база и обложки (создаются при первом запуске)
+data/anime.db*
+data/posters/*
+!data/posters/.gitkeep
+# Запасное расположение обложек, если data/posters недоступна для записи
+data/poster-*
+
+# Служебные файлы редакторов и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
