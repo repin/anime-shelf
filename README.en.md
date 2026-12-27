@@ -4,6 +4,12 @@
 
 Anime Shelf is a local tracker for the anime you have watched. It searches titles via Shikimori and stores posters, descriptions, notes, your personal rating, tags, and tag templates. It runs as a web page on your computer, and all data is stored locally in SQLite. No registration is required.
 
+## Screenshot
+
+![Illustrative mockup of the Anime Shelf interface with fictional cards and abstract poster placeholders](docs/screenshots/main.png)
+
+*Illustrative mockup. Titles, posters, ratings, tags, and other data are fictional; no real library is shown.*
+
 ## Features
 
 - Search anime by Russian or English title via Shikimori and add them to your personal list.
