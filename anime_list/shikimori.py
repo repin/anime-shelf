@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import logging
 import os
 import re
@@ -121,6 +122,50 @@ def _text_or_none(value: Any) -> str | None:
         return None
     text = str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
     return text or None
+
+
+_DESCRIPTION_TAG_NAMES = (
+    "character",
+    "anime",
+    "manga",
+    "ranobe",
+    "person",
+    "url",
+    "i",
+    "b",
+    "u",
+    "s",
+    "color",
+    "size",
+    "quote",
+    "spoiler",
+    "center",
+)
+_DESCRIPTION_TAG_RE = re.compile(
+    r"\[/?(?:" + "|".join(_DESCRIPTION_TAG_NAMES) + r")(?:=[^\]\r\n]*)?\]",
+    re.IGNORECASE,
+)
+_DESCRIPTION_IMAGE_RE = re.compile(
+    r"\[(?:img|image)(?:=[^\]\r\n]*)?\].*?\[/(?:img|image)\]",
+    re.IGNORECASE | re.DOTALL,
+)
+_DESCRIPTION_BR_RE = re.compile(r"\[br\s*/?\]", re.IGNORECASE)
+
+
+def clean_description(value: Any) -> str | None:
+    """Убирает служебную разметку Shikimori, сохраняя читаемый текст."""
+    text = _text_or_none(value)
+    if text is None:
+        return None
+
+    text = text.replace("\xa0", " ")
+    text = _DESCRIPTION_IMAGE_RE.sub("", text)
+    text = _DESCRIPTION_BR_RE.sub("\n", text)
+    text = _DESCRIPTION_TAG_RE.sub("", text)
+    text = html.unescape(text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return _text_or_none(text)
 
 
 def _int_or_none(value: Any) -> int | None:

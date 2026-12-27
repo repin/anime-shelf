@@ -22,6 +22,7 @@ from .shikimori import (
     PosterStorageError,
     ShikimoriError,
     ShikimoriNotFound,
+    clean_description,
 )
 
 logger = logging.getLogger(__name__)
@@ -111,7 +112,7 @@ def _entry_to_out(entry: dict[str, Any]) -> AnimeOut:
         title_ru=entry.get("title_ru"),
         title_original=entry.get("title_original") or "",
         title_english=entry.get("title_english"),
-        description=entry.get("description"),
+        description=clean_description(entry.get("description")),
         genres=entry.get("genres") or [],
         year=entry.get("year"),
         score=entry.get("score"),
@@ -143,7 +144,7 @@ def _metadata_to_search_result(
         title_ru=metadata.title_ru,
         title_original=metadata.title_original,
         title_english=metadata.title_english,
-        description=metadata.description,
+        description=clean_description(metadata.description),
         genres=metadata.genres,
         year=metadata.year,
         score=metadata.score,
@@ -163,7 +164,7 @@ def _cache_to_search_result(
         title_ru=cache.get("title_ru"),
         title_original=cache.get("title_original") or "",
         title_english=cache.get("title_english"),
-        description=cache.get("description"),
+        description=clean_description(cache.get("description")),
         genres=cache.get("genres") or [],
         year=cache.get("year"),
         score=cache.get("score"),
@@ -495,7 +496,7 @@ def export_data() -> dict[str, Any]:
                 "title_ru": entry.get("title_ru"),
                 "title_original": entry.get("title_original"),
                 "title_english": entry.get("title_english"),
-                "description": entry.get("description"),
+                "description": clean_description(entry.get("description")),
                 "note": entry.get("note") or "",
                 "my_rating": entry.get("my_rating"),
                 "my_tags": [tag["name"] for tag in entry.get("my_tags") or []],
